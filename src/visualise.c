@@ -24,6 +24,7 @@ float transformX(ScaleParameters scale_parameters, float x);
 float transformY(ScaleParameters scale_parameters, float y);
 
 void drawStructure(Data* data) {
+    printf("[INFO] Starting Visualise Module\n");
 
     ScaleParameters sp;
 
