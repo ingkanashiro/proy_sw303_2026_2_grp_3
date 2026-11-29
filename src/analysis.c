@@ -111,7 +111,7 @@ int evalSystem(Data* data) {
       if (data->bars[j].origin == (data->nodes + i / 2)) {
         for (int k = 0; k < data->b; k++) {
           // printf("wa.%d.%d.%d\n", i, j, k);
-          if ((idxBars[k] == &(data->bars[j]))) {
+          if (idxBars[k] == &(data->bars[j])) {
             // printf("wa.if\n", i, j, k);
             A[(i)*n + j] +=
                 cosBetween(*(data->bars[j].origin), *(data->bars[j].dest));
@@ -124,7 +124,7 @@ int evalSystem(Data* data) {
       } else if (data->bars[j].dest == (data->nodes + i / 2)) {
         for (int k = 0; k < data->b; k++) {
           // printf("wa.%d.%d.%d\n", i, j, k);
-          if ((idxBars[k] == &(data->bars[j]))) {
+          if (idxBars[k] == &(data->bars[j])) {
             // printf("wa.if\n", i, j, k);
             A[(i)*n + j] +=
                 cosBetween(*(data->bars[j].dest), *(data->bars[j].origin));
@@ -143,7 +143,7 @@ int evalSystem(Data* data) {
       if (data->supports[j].target == (data->nodes + i / 2)) {
         for (int k = 0; k < data->s; k++) {
           // printf("wa.%d.%d.%d\n", i, j, k);
-          if ((idxSupports[k] == &(data->supports[j]))) {
+          if (idxSupports[k] == &(data->supports[j])) {
             if (data->supports[j].is_fixed)
               A[(i + 1) * n + r++] = 1;  // direccion y
             else {
