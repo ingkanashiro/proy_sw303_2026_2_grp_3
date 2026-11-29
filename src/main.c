@@ -4,6 +4,7 @@
 #include "../include/input.h"
 #include "../include/matrix.h"
 #include "../include/modelling.h"
+#include "../include/visualise.h"
 
 #define ERROR_SYNTAX 400
 #define ERROR_FORBIDDEN 403
@@ -80,6 +81,7 @@ int main(int argc, char** argv) {
 
   if (balanced) {
     printf("the system is balanced, we proceed with the system's evaluation\n");
+    drawStructure(&data);
   } else {
     printf("[WARNING] system is not balanced, stopping right here\n");
     return ERROR_UNPROCESSABLE;

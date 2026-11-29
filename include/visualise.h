@@ -9,6 +9,6 @@
 
 /* Dibuja en una ventana la estructura utilizando los nodos y sus coordenadas,
 las barras y los nodos que conectan, las cargas y los apoyos */
-void drawStructure(Data data);
+void drawStructure(Data* data);
 
 #endif
