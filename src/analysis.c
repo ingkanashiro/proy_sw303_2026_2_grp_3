@@ -171,17 +171,17 @@ int evalSystem(Data* data) {
     i++;
   }
 
-  printf("matriz A:\n");
-  // printMatrix(A, n, n);
-  printf("matriz B:\n");
-  // printMatrix(B, n, 1);
-  printf("orden de matriz A: %d\n\n", n);
-
+  printf(FMSG "log:" FRESET " matriz A:\n");
+  printMatrix(A, n, n);
+  printf(FMSG "log:" FRESET " matriz B:\n");
+  printMatrix(B, n, 1);
+  printf(FMSG "log:" FRESET " orden de matriz A: %d\n\n", data->n);
+  
   solveSystem(A, &x, B, n);
   // printf("wa");
-  printf("soluciones del sistema:\n");
+  printf(FMSG "log:" FRESET " soluciones del sistema: ");
   for (int i = 0; i < n; i++) {
-    printf("%.2lf\n", x[i]);
+    printf("\t%.2lf", x[i]);
   }  // por fin
   printf("\n");
   free(A);
@@ -196,7 +196,6 @@ int evalSystem(Data* data) {
   }
   r = 0;
   for (int i = 0; i < data->s; i++) {
-    // printf("wa");
     if (idxSupports[i]->is_fixed) {
       idxSupports[i]->reaction_y = x[(r++) + data->b];
       idxSupports[i]->reaction_x = x[(r++) + data->b];
