@@ -25,7 +25,7 @@ Data interpretData(char** data) {
     int kill_switch = 0;
     for (int i = 0; data[i] != NULL; i++) {
 
-        if (data[i][0] == '?') continue;
+        if (data[i][0] == '?' || data[i][0] == '\n') continue;
 
         if (kill_switch) {
             nodes = NULL; bars = NULL; weights = NULL; supports = NULL;
@@ -43,7 +43,7 @@ Data interpretData(char** data) {
             switch (read_mode) {
                 case R_NODES:
                     if (!getNode(data[i], nodes + n)) {
-                        printf("(explodes)\n\n");
+                        // printf("(explodes)\n\n");
                         kill_switch = 1;
                     }
 
@@ -53,7 +53,7 @@ Data interpretData(char** data) {
 
                 case R_BARS:
                     if (!getBar(data[i], bars + b, nodes, n)) {
-                        printf("(explodes)\n\n");
+                        // printf("(explodes)\n\n");
                         kill_switch = 1;
                     }
 
@@ -62,7 +62,7 @@ Data interpretData(char** data) {
 
                 case R_WEIGHTS:
                     if (!getWeight(data[i], weights + w, nodes, n)) {
-                        printf("(explodes)\n\n");
+                        // printf("(explodes)\n\n");
                         kill_switch = 1;
                     }
 
@@ -71,7 +71,7 @@ Data interpretData(char** data) {
 
                 case R_SUPPORTS:
                     if (!getSupport(data[i], supports + s, nodes, n)) {
-                        printf("(explodes)\n\n");
+                        // printf("(explodes)\n\n");
                         kill_switch = 1;
                     }
 

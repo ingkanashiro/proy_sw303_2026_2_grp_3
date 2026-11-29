@@ -25,7 +25,7 @@ int main(int argc, char** argv) {
 
     if (argc > 2) {
       printf(
-          FWARN "warning:" FRESET " expected 1 argument, but got %d. Extra arguments will be ignored.\n",
+          FWARN "warning:" FRESET " expected 1 argument, but got %d. extra arguments will be ignored.\n",
           argc - 1);
     }
   }
@@ -82,7 +82,7 @@ int main(int argc, char** argv) {
   }
 
   if (balanced) {
-    printf("the system is balanced, we proceed with rendering\n");
+    printf(FMSG "log:" FRESET " the system is balanced, we proceed with rendering\n");
     drawStructure(&data);
   } else {
     printf(FWARN "warning:" FRESET " system is not balanced. system will now halt.\n");
