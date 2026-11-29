@@ -1,4 +1,5 @@
 #include "../include/matrix.h"
+#include "../include/types.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -169,6 +170,7 @@ int solveSystem(double* A, double** x, double* B, int n) {
 
   // eliminacion normal, sera optimizada con lo de arriba despues (O(n^3))
   int offset = 0;
+
   for (int k = 0; k < n; k++) {
     int last = n - 1 - offset;
 
@@ -181,7 +183,7 @@ int solveSystem(double* A, double** x, double* B, int n) {
         maxIdx = l;
       }
     }
-// 
+
     // printf("[matrix] wa\n");
     if (max < 1e-12) return 0;  // CU04
 
@@ -204,17 +206,19 @@ int solveSystem(double* A, double** x, double* B, int n) {
       // printf("[matrix] wa\n");
     }
     for (int l = 0; l < last; l++) {
-      // printf("l:\t\t%d\n", l);
-      // printf("num:\t%.2lf\n", A[l * n + k]);
-      // printf("den:\t%.2lf\n\n", A[last * n + k]);
+      
+      
       double factor = A[l * n + k] / A[last * n + k];
       for (int m = 0; m < n; m++) {
+        printf(FMSG "progress:" FRESET " (%d/%d)\n", l * n + m, last * n);
         A[l * n + m] -= factor * A[last * n + m];
       }
       B[l] -= factor * B[last];
     }
     offset++;
   }
+
+  printf(FSUCC "progress: " FRESET "completed.\n\n");
 
   for (int i = 0; i < n; i++) {
     int col = n - 1 - i;

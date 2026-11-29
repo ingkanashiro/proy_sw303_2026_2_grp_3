@@ -19,7 +19,7 @@ int main(int argc, char** argv) {
   SetTraceLogLevel(LOG_NONE);
 
   FILE* file;
-  char path[64] = "samples/input2.txt";
+  char path[64] = "samples/node18.txt";
   if (argc >= 2) {
     strcpy(path, argv[1]);  // !! wtf se raya con char pointer
 
@@ -90,7 +90,7 @@ int main(int argc, char** argv) {
   }
 
   if (balanced) {
-    printf(FGREEN "success: " FRESET "the system is balanced, we proceed with rendering\n");
+    printf(FSUCC "success: " FRESET "the system is balanced, we proceed with rendering\n");
     drawStructure(&data);
   } else {
     printf(FWARN "warning:" FRESET " system is not balanced. system will now halt.\n");
