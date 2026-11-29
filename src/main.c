@@ -25,7 +25,7 @@ int main(int argc, char** argv) {
 
     if (argc > 2) {
       printf(
-          FWARN "warning:" FRESET " expected 1 argument, but got %d. Extra arguments will be ignored.\n",
+          FWARN "warning:" FRESET " expected 1 argument, but got %d. extra arguments will be ignored.\n",
           argc - 1);
     }
   }
