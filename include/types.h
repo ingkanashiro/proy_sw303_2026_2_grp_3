@@ -10,9 +10,10 @@
 #define FCYAN     "\x1b[36m"
 #define FRESET    "\x1b[0m"
 
-#define FWARN   "\x1b[1;35m"
 #define FERROR  "\x1b[1;31m"
+#define FSUCC   "\x1b[1;32m"
 #define FMSG    "\x1b[1;34m"
+#define FWARN   "\x1b[1;35m"
 
 /* La estructura Node contiene la información de un nodo de la estructura plana,
 esto es, sus coordenadas */

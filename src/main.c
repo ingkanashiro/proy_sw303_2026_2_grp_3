@@ -90,7 +90,7 @@ int main(int argc, char** argv) {
   }
 
   if (balanced) {
-    printf(FGREEN "success: " FRESET "the system is balanced, we proceed with rendering\n");
+    printf(FSUCC "success: " FRESET "the system is balanced, we proceed with rendering\n");
     drawStructure(&data);
   } else {
     printf(FWARN "warning:" FRESET " system is not balanced. system will now halt.\n");
