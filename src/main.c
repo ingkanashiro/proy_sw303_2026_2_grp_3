@@ -74,6 +74,14 @@ int main(int argc, char** argv) {
   // printf("soporte 1 fijo?: %d\n", data.supports[0].is_fixed);
   // printf("soporte 2 fijo?: %d\n\n", data.supports[1].is_fixed);
 
+  // printf("nodes: %d", data.n);
+  // printf("bars: %d", data.b);
+  // printf("supports: %d", data.s);
+  // printf("weights: %d", data.w);
+  if (data.n < 1 || data.b < 1 || data.s < 1) {
+    printf(FERROR "error: " FRESET "system invalid, stopping process\n");
+    return ERROR_NOT_FOUND;
+  }
   int balanced = isBalanced(data.weights, data.w, data.supports, data.s);
   if (balanced == -1) {
     printf(
@@ -82,7 +90,7 @@ int main(int argc, char** argv) {
   }
 
   if (balanced) {
-    printf("the system is balanced, we proceed with rendering\n");
+    printf(FGREEN "success: " FRESET "the system is balanced, we proceed with rendering\n");
     drawStructure(&data);
   } else {
     printf(FWARN "warning:" FRESET " system is not balanced. system will now halt.\n");
