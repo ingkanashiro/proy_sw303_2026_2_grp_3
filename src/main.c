@@ -15,7 +15,7 @@
 
 int main(int argc, char** argv) {
   FILE* file;
-  char path[64] = "input.txt";
+  char path[64] = "input3.txt";
   if (argc >= 2) {
     strcpy(path, argv[1]);  // !! wtf se raya con char pointer
 
