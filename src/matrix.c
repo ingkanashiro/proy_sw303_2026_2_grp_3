@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 // !! NO TOQUES ESTE CODIGO
 // !! ME COSTO UN DIA ENTERO DEMOSTRAR DULMAGE MENDELSOHN
@@ -40,11 +41,13 @@ void printMatrix(double* A, int n, int m) {
 }
 
 double determinant(double* A, int n) {
+  static int z = 0;
   // printf("determinante: %d\n", n);
-  // if (n == 3)
-  //   return A[0] * (A[4] * A[8] - A[5] * A[7]) -
-  //          A[1] * (A[3] * A[8] - A[5] * A[6]) +
-  //          A[2] * (A[3] * A[7] - A[4] * A[6]);
+  if (n <= 0) return 0.0;
+  if (n == 3)
+    return A[0] * (A[4] * A[8] - A[5] * A[7]) -
+           A[1] * (A[3] * A[8] - A[5] * A[6]) +
+           A[2] * (A[3] * A[7] - A[4] * A[6]);
   if (n == 2) return A[0] * A[3] - A[1] * A[2];
   if (n == 1) return A[0];
 
@@ -71,9 +74,10 @@ double determinant(double* A, int n) {
       // !! esta invertido por algun motivo el signo xd, cambiamos 1 y -1 de
       // lugar
       // !! en el ternario
+      printf("determinants calculated: %d\n", ++z);
       s += (((i % 2) ? -1 : 1)) * A[i * n + 0] *
            determinant((double*)B, n - 1);  // carajomierda
-    }
+    } else {}
   }
 
   return s;
@@ -182,9 +186,9 @@ int solveSystem(double* A, double** x, double* B, int n) {
     if (max < 1e-12) return 0;  // CU04
 
     // printf("[matrix] wa\n");
-    double det = determinant(A, n);
+    // double det = determinant(A, n);
     // printf("%lf\n", det);
-    if (det < 1e-9 && det > -1e-9) return 0;  // CU04
+    // if (det < 1e-9 && det > -1e-9) return 0;  // CU04
     // printf("[matrix] wa\n");
     if (maxIdx != last) {
       // printf("[matrix] wa\n");
