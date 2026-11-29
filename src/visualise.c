@@ -1,7 +1,7 @@
 #include <stdio.h>
 
-#include "types.h"
-#include "raylib.h"
+#include "../include/types.h"
+#include <raylib.h>
 
 #define MY_BLACK CLITERAL(Color){30, 30, 30, 255}  
 #define MY_WHITE CLITERAL(Color){238, 232, 255, 255}  

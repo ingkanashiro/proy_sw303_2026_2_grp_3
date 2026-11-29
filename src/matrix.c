@@ -1,4 +1,5 @@
 #include "../include/matrix.h"
+#include "../include/types.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -6,7 +7,8 @@
 
 // !! NO TOQUES ESTE CODIGO
 // !! ME COSTO UN DIA ENTERO DEMOSTRAR DULMAGE MENDELSOHN
-// !! SI HAY BUGS HAY QUE VERLOS AHORITA, PORQUE EN UNA SEMANA SE ME VA OLVIDAR COMO HICE TODO ESTO
+// !! SI HAY BUGS HAY QUE VERLOS AHORITA, PORQUE EN UNA SEMANA SE ME VA OLVIDAR
+// COMO HICE TODO ESTO
 // ?? HORAS GASTADAS: 21 HORAS
 
 /*
@@ -19,7 +21,7 @@ int dfs(int u, GraphNode* rows, int* vis, int* mc) {
   for (int k = 0; rows[u].connections[k] != NULL; k++) {
     int v = rows[u].connections[k]->index;
     if (vis[v]) continue;
-    vis[v] = 1;  // FUCK it was this
+    vis[v] = 1;  // FUCK it [matrix] wa\ns this
     if (mc[v] < 0 || dfs(mc[v], rows, vis, mc)) {
       mc[v] = u;
       return 1;
@@ -32,42 +34,47 @@ int dfs(int u, GraphNode* rows, int* vis, int* mc) {
 void printMatrix(double* A, int n, int m) {
   for (int i = 0; i < n; i++) {
     for (int j = 0; j < m; j++) {
-      printf("%.2lf\t", A[i * ((n != m) ? m : n) + j]);
+      printf("\t%+.2lf", A[i * ((n != m) ? m : n) + j]);
     }
     printf("\n");
   }
 }
 
 double determinant(double* A, int n) {
-  if (n == 3)
-    return A[0] * (A[4] * A[8] - A[5] * A[7]) -
-           A[1] * (A[3] * A[8] - A[5] * A[6]) +
-           A[2] * (A[3] * A[7] - A[4] * A[6]);
+  // printf("determinante: %d\n", n);
+  // if (n == 3)
+  //   return A[0] * (A[4] * A[8] - A[5] * A[7]) -
+  //          A[1] * (A[3] * A[8] - A[5] * A[6]) +
+  //          A[2] * (A[3] * A[7] - A[4] * A[6]);
   if (n == 2) return A[0] * A[3] - A[1] * A[2];
   if (n == 1) return A[0];
-  double s = 0;
-  int j = 0;
-  for (int i = 0; i < n; i++) {
-    double B[n - 1][n - 1];
 
-    for (int ii = 0; ii < n - 1; ii++)
-      for (int jj = 0; jj < n - 1; jj++) {
-        if (ii < i) {
-          if (jj < j)
-            B[ii][jj] = A[(ii)*n + (jj)];
-          else
-            B[ii][jj] = A[(ii)*n + (jj + 1)];
-        } else {
-          if (jj < j)
-            B[ii][jj] = A[(ii + 1) * n + (jj)];
-          else
-            B[ii][jj] = A[(ii + 1) * n + (jj + 1)];
+  double s = 0;
+  int j = 0;  // primera columna
+  for (int i = 0; i < n; i++) {
+    if (A[i * n + 0] >= 1e-9 || A[i * n + 0] <= -1e-9) {
+      double B[n - 1][n - 1];
+
+      for (int ii = 0; ii < n - 1; ii++)
+        for (int jj = 0; jj < n - 1; jj++) {
+          if (ii < i) {
+            if (jj < j)
+              B[ii][jj] = A[(ii)*n + (jj)];
+            else
+              B[ii][jj] = A[(ii)*n + (jj + 1)];
+          } else {
+            if (jj < j)
+              B[ii][jj] = A[(ii + 1) * n + (jj)];
+            else
+              B[ii][jj] = A[(ii + 1) * n + (jj + 1)];
+          }
         }
-      }
-    // !! esta invertido por algun motivo el signo xd, cambiamos 1 y -1 de lugar
-    // !! en el ternario
-    s += (((i % 2) ? -1 : 1)) * A[i * n + 0] *
-         determinant((double*)B, n - 1);  // carajomierda
+      // !! esta invertido por algun motivo el signo xd, cambiamos 1 y -1 de
+      // lugar
+      // !! en el ternario
+      s += (((i % 2) ? -1 : 1)) * A[i * n + 0] *
+           determinant((double*)B, n - 1);  // carajomierda
+    }
   }
 
   return s;
@@ -159,11 +166,13 @@ int solveSystem(double* A, double** x, double* B, int n) {
 
   // eliminacion normal, sera optimizada con lo de arriba despues (O(n^3))
   int offset = 0;
+
   for (int k = 0; k < n; k++) {
     int last = n - 1 - offset;
 
     double max = 0.0;
     int maxIdx = 0;
+    // printf("[matrix] wa\n");
     for (int l = 0; l <= last; l++) {
       if (max < fabs(A[l * n + k])) {
         max = fabs(A[l * n + k]);
@@ -171,31 +180,41 @@ int solveSystem(double* A, double** x, double* B, int n) {
       }
     }
 
+    // printf("[matrix] wa\n");
     if (max < 1e-12) return 0;  // CU04
 
+    // printf("[matrix] wa\n");
     double det = determinant(A, n);
-
-    if (det < 1e-9 && det > -1e-9) return 0; // CU04
-
+    // printf("%lf\n", det);
+    if (det < 1e-9 && det > -1e-9) return 0;  // CU04
+    // printf("[matrix] wa\n");
     if (maxIdx != last) {
+      // printf("[matrix] wa\n");
       for (int m = 0; m < n; m++) {
         double tmp = A[last * n + m];
         A[last * n + m] = A[maxIdx * n + m];
         A[maxIdx * n + m] = tmp;
       }
+      // printf("[matrix] wa\n");
       double tmpB = B[last];
       B[last] = B[maxIdx];
       B[maxIdx] = tmpB;
+      // printf("[matrix] wa\n");
     }
     for (int l = 0; l < last; l++) {
+      
+      
       double factor = A[l * n + k] / A[last * n + k];
       for (int m = 0; m < n; m++) {
+        printf(FMSG "progress:" FRESET " (%d/%d)\n", l * n + m, last * n);
         A[l * n + m] -= factor * A[last * n + m];
       }
       B[l] -= factor * B[last];
     }
     offset++;
   }
+
+  printf(FSUCC "progress: " FRESET "completed.\n\n");
 
   for (int i = 0; i < n; i++) {
     int col = n - 1 - i;
@@ -209,4 +228,3 @@ int solveSystem(double* A, double** x, double* B, int n) {
   // printf("%d\n", n);
   return 0;
 }
-

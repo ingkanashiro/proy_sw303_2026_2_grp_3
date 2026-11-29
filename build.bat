@@ -1,3 +1,4 @@
+@echo off
 if not exist "lib\raylib.h" (
     echo "lib\raylib.h" no existe
     exit /b 1
