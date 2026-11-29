@@ -45,6 +45,7 @@ double determinant(double* A, int n) {
            A[2] * (A[3] * A[7] - A[4] * A[6]);
   if (n == 2) return A[0] * A[3] - A[1] * A[2];
   if (n == 1) return A[0];
+  
   double s = 0;
   int j = 0;
   for (int i = 0; i < n; i++) {

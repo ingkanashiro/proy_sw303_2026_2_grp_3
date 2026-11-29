@@ -110,7 +110,7 @@ int evalSystem(Data* data) {
       if (data->bars[j].origin == (data->nodes + i / 2)) {
         for (int k = 0; k < data->b; k++) {
           // printf("wa.%d.%d.%d\n", i, j, k);
-          if ((idxBars[k] == &(data->bars[j]))) {
+          if (idxBars[k] == &(data->bars[j])) {
             // printf("wa.if\n", i, j, k);
             A[(i)*n + j] +=
                 cosBetween(*(data->bars[j].origin), *(data->bars[j].dest));
@@ -123,7 +123,7 @@ int evalSystem(Data* data) {
       } else if (data->bars[j].dest == (data->nodes + i / 2)) {
         for (int k = 0; k < data->b; k++) {
           // printf("wa.%d.%d.%d\n", i, j, k);
-          if ((idxBars[k] == &(data->bars[j]))) {
+          if (idxBars[k] == &(data->bars[j])) {
             // printf("wa.if\n", i, j, k);
             A[(i)*n + j] +=
                 cosBetween(*(data->bars[j].dest), *(data->bars[j].origin));
@@ -142,7 +142,7 @@ int evalSystem(Data* data) {
       if (data->supports[j].target == (data->nodes + i / 2)) {
         for (int k = 0; k < data->s; k++) {
           // printf("wa.%d.%d.%d\n", i, j, k);
-          if ((idxSupports[k] == &(data->supports[j]))) {
+          if (idxSupports[k] == &(data->supports[j])) {
             if (data->supports[j].is_fixed)
               A[(i + 1) * n + r++] = 1;  // direccion y
             else {
@@ -159,7 +159,7 @@ int evalSystem(Data* data) {
       if (data->weights[j].origin == (data->nodes + i / 2)) {
         for (int k = 0; k < data->w; k++) {
           // printf("wa.%d.%d.%d\n", i, j, k);
-          if ((idxWeights[k] == &(data->weights[j]))) {
+          if (idxWeights[k] == &(data->weights[j])) {
             printf("found weight of %.2lf at node %d\n", data->weights[j].force, i/2);
             B[(i + 1)] = data->weights[j].force;  // direccion y
           }

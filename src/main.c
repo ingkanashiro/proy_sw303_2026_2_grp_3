@@ -1,3 +1,4 @@
+#include <raylib.h>
 #include <string.h>
 
 #include "../include/analysis.h"
@@ -14,21 +15,23 @@
 #define SUCCESS 200  // no lo podemos usar xd, retorniariamos main temprano
 
 int main(int argc, char** argv) {
+
+  SetTraceLogLevel(LOG_NONE);
+
   FILE* file;
-  char path[64] = "input.txt";
+  char path[64] = "samples/input2.txt";
   if (argc >= 2) {
     strcpy(path, argv[1]);  // !! wtf se raya con char pointer
 
     if (argc > 2) {
       printf(
-          "[WARNING] Expected 1 argument, but got %d. Extra arguments will be "
-          "ignored.\n",
+          FWARN "warning:" FRESET " expected 1 argument, but got %d. Extra arguments will be ignored.\n",
           argc - 1);
     }
   }
 
   if (!getFile(&file, path)) {
-    printf("[ERROR] File '%s' could not be found.\n", path);
+    printf(FERROR "error:" FRESET " file '%s' could not be found.\n", path);
     return ERROR_NOT_FOUND;
   }
 
@@ -74,16 +77,15 @@ int main(int argc, char** argv) {
   int balanced = isBalanced(data.weights, data.w, data.supports, data.s);
   if (balanced == -1) {
     printf(
-        "[ERROR] cannot know the state of system, amount of weights or "
-        "supports might be incorrect\n");
+        FERROR "error:" FRESET " cannot know the state of system. amount of weights or supports might be incorrect.\n");
     return ERROR_UNPROCESSABLE;
   }
 
   if (balanced) {
-    printf("the system is balanced, we proceed with the system's evaluation\n");
+    printf(FMSG "log:" FRESET " the system is balanced, we proceed with the system's evaluation.\n");
     drawStructure(&data);
   } else {
-    printf("[WARNING] system is not balanced, stopping right here\n");
+    printf(FWARN "warning:" FRESET " system is not balanced. system will now halt.\n");
     return ERROR_UNPROCESSABLE;
   }
 
