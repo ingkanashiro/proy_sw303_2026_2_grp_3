@@ -164,6 +164,7 @@ int solveSystem(double* A, double** x, double* B, int n) {
 
     double max = 0.0;
     int maxIdx = 0;
+    // printf("wa");
     for (int l = 0; l <= last; l++) {
       if (max < fabs(A[l * n + k])) {
         max = fabs(A[l * n + k]);
@@ -171,12 +172,13 @@ int solveSystem(double* A, double** x, double* B, int n) {
       }
     }
 
+    // printf("wa");
     if (max < 1e-12) return 0;  // CU04
 
+    // printf("wa");
     double det = determinant(A, n);
 
     if (det < 1e-9 && det > -1e-9) return 0; // CU04
-
     if (maxIdx != last) {
       for (int m = 0; m < n; m++) {
         double tmp = A[last * n + m];
@@ -186,8 +188,12 @@ int solveSystem(double* A, double** x, double* B, int n) {
       double tmpB = B[last];
       B[last] = B[maxIdx];
       B[maxIdx] = tmpB;
+      // printf("wa");
     }
     for (int l = 0; l < last; l++) {
+      printf("l:\t\t%d\n", l);
+      printf("num:\t%.2lf\n", A[l * n + k]);
+      printf("den:\t%.2lf\n\n", A[last * n + k]);
       double factor = A[l * n + k] / A[last * n + k];
       for (int m = 0; m < n; m++) {
         A[l * n + m] -= factor * A[last * n + m];

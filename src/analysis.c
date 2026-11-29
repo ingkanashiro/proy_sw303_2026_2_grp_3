@@ -102,14 +102,14 @@ int evalSystem(Data* data) {
 
   int r = data->b;  // offset pq reacciones va dsps de barras
   for (int i = 0; i < n; i++) {
-    printf("wa.%d\n", i);
+    // printf("wa.%d\n", i);
 
     // cada nodo genera fila i, i+1
     for (int j = 0; j < data->b; j++) {
-      printf("wa.%d.%d\n", i, j);
+      // printf("wa.%d.%d\n", i, j);
       if (data->bars[j].origin == (data->nodes + i / 2)) {
         for (int k = 0; k < data->b; k++) {
-          printf("wa.%d.%d.%d\n", i, j, k);
+          // printf("wa.%d.%d.%d\n", i, j, k);
           if ((idxBars[k] == &(data->bars[j]))) {
             // printf("wa.if\n", i, j, k);
             A[(i)*n + j] +=
@@ -122,7 +122,7 @@ int evalSystem(Data* data) {
         }
       } else if (data->bars[j].dest == (data->nodes + i / 2)) {
         for (int k = 0; k < data->b; k++) {
-          printf("wa.%d.%d.%d\n", i, j, k);
+          // printf("wa.%d.%d.%d\n", i, j, k);
           if ((idxBars[k] == &(data->bars[j]))) {
             // printf("wa.if\n", i, j, k);
             A[(i)*n + j] +=
@@ -157,9 +157,10 @@ int evalSystem(Data* data) {
     for (int j = 0; j < data->w; j++) {
       // printf("wa.%d.%d\n", i, j);
       if (data->weights[j].origin == (data->nodes + i / 2)) {
-        for (int k = 0; k < data->s; k++) {
+        for (int k = 0; k < data->w; k++) {
           // printf("wa.%d.%d.%d\n", i, j, k);
           if ((idxWeights[k] == &(data->weights[j]))) {
+            printf("found weight of %.2lf at node %d\n", data->weights[j].force, i/2);
             B[(i + 1)] = data->weights[j].force;  // direccion y
           }
         }
@@ -168,12 +169,16 @@ int evalSystem(Data* data) {
     i++;
   }
 
+  printf("matriz A:\n");
   printMatrix(A, n, n);
+  printf("matriz B:\n");
   printMatrix(B, n, 1);
+  printf("orden de matriz A:\n");
   printf("%d\n\n", data->n);
-
+  
   solveSystem(A, &x, B, n);
   // printf("wa");
+  printf("soluciones del sistema:\n");
   for (int i = 0; i < n; i++) {
     printf("%.2lf\n", x[i]);
   }  // por fin
