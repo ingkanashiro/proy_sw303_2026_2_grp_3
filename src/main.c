@@ -56,20 +56,20 @@ int main(int argc, char** argv) {
 
   evalSystem(&data);
 
-  printf("fuerza de barra AB: %.2lf\n", data.bars[0].force);
-  printf("fuerza de barra AC: %.2lf\n", data.bars[1].force);
-  printf("fuerza de barra BC: %.2lf\n", data.bars[2].force);
-  printf("fuerza de barra BD: %.2lf\n", data.bars[3].force);
-  printf("fuerza de barra CD: %.2lf\n", data.bars[4].force);
-  printf("fuerza de barra CE: %.2lf\n", data.bars[5].force);
-  printf("fuerza de barra DE: %.2lf\n", data.bars[6].force);
-  printf("fuerza de reaccion x 1: %.2lf\n", data.supports[0].reaction_x);
-  printf("fuerza de reaccion y 1: %.2lf\n", data.supports[0].reaction_y);
-  #define SIX_SEVEN 67
-  printf("fuerza de reaccion x 2: %.2lf\n", data.supports[1].reaction_x);
-  printf("fuerza de reaccion y 2: %.2lf\n", data.supports[1].reaction_y);
-  printf("soporte 1 fijo?: %d\n", data.supports[0].is_fixed);
-  printf("soporte 2 fijo?: %d\n", data.supports[1].is_fixed);
+  // printf("fuerza de barra AB: %.2lf\n", data.bars[0].force);
+  // printf("fuerza de barra AC: %.2lf\n", data.bars[1].force);
+  // printf("fuerza de barra BC: %.2lf\n", data.bars[2].force);
+  // printf("fuerza de barra BD: %.2lf\n", data.bars[3].force);
+  // printf("fuerza de barra CD: %.2lf\n", data.bars[4].force);
+  // printf("fuerza de barra CE: %.2lf\n", data.bars[5].force);
+  // printf("fuerza de barra DE: %.2lf\n", data.bars[6].force);
+  // printf("fuerza de reaccion x 1: %.2lf\n", data.supports[0].reaction_x);
+  // printf("fuerza de reaccion y 1: %.2lf\n", data.supports[0].reaction_y);
+  // #define SIX_SEVEN 67
+  // printf("fuerza de reaccion x 2: %.2lf\n", data.supports[1].reaction_x);
+  // printf("fuerza de reaccion y 2: %.2lf\n", data.supports[1].reaction_y);
+  // printf("soporte 1 fijo?: %d\n", data.supports[0].is_fixed);
+  // printf("soporte 2 fijo?: %d\n\n", data.supports[1].is_fixed);
 
   int balanced = isBalanced(data.weights, data.w, data.supports, data.s);
   if (balanced == -1) {
@@ -80,7 +80,7 @@ int main(int argc, char** argv) {
   }
 
   if (balanced) {
-    printf("the system is balanced, we proceed with the system's evaluation\n");
+    printf("the system is balanced, we proceed with rendering\n");
     drawStructure(&data);
   } else {
     printf("[WARNING] system is not balanced, stopping right here\n");

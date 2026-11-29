@@ -34,14 +34,15 @@ int isBalanced(Weight* weights, int w, Support* supports, int s) {
                      // definir bien, pero creo q es culpa de @modulos por no 🧠
         weights[i].force;  // asumimos que esa fuerza SIEMPRE sera negativa
 
-        // * correccion: asumi mal, fuerza siempre sera positiva, asi que restar nomas
-    printf("force: -%lf\n", weights[i].force);
+    // * correccion: asumi mal, fuerza siempre sera positiva, asi que restar
+    // nomas
+    // printf("force: -%lf\n", weights[i].force);
   }
   for (int i = 0; i < s; i++) {
     net_force[0] += supports[i].reaction_x;
     net_force[1] += supports[i].reaction_y;
-    printf("reaction %dx: %lf\n",i, supports[i].reaction_x);
-    printf("reaction %dy: %lf\n",i, supports[i].reaction_y);
+    // printf("reaction %dx: %lf\n", i, supports[i].reaction_x);
+    // printf("reaction %dy: %lf\n", i, supports[i].reaction_y);
   }
   return (fabs(net_force[0]) < EPSILON && fabs(net_force[1]) < EPSILON);
   // no usamos fuerzas axiales ya que se cancelan entre si, no es necesario
@@ -59,10 +60,10 @@ int analyseIsostatic(int nodes, int bars, int reactions) {
 // al ser vista siempre va colapsar en estado de no funcionar
 // y el programa nunca compilara por errores misteriosos
 // ** si tienes una correccion o bug haz un ticket, no lo intentes arreglar aca
-// ?? hazlo en cuanto antes y notificame, porque en una semana se me va olvidar como funciona todo
+// ?? hazlo en cuanto antes y notificame, porque en una semana se me va olvidar
+// como funciona todo
 // ?? no lo hice mantenible pq me gusta dormir almenos 2h al dia
 int evalSystem(Data* data) {
-
   // primero analizar isoestaticidad, solo si es isostatico proceder
   // analyseIsostatic requiere la cantidad de nodos, barras y reacciones
   // reacciones se obtiene de sumar 2 * apoyos fijos + apoyos moviles
@@ -160,7 +161,8 @@ int evalSystem(Data* data) {
         for (int k = 0; k < data->w; k++) {
           // printf("wa.%d.%d.%d\n", i, j, k);
           if ((idxWeights[k] == &(data->weights[j]))) {
-            printf("found weight of %.2lf at node %d\n", data->weights[j].force, i/2);
+            // printf("found weight of %.2lf at node %d\n", data->weights[j].force,
+                  //  i / 2);
             B[(i + 1)] = data->weights[j].force;  // direccion y
           }
         }
@@ -170,18 +172,18 @@ int evalSystem(Data* data) {
   }
 
   printf("matriz A:\n");
-  printMatrix(A, n, n);
+  // printMatrix(A, n, n);
   printf("matriz B:\n");
-  printMatrix(B, n, 1);
-  printf("orden de matriz A:\n");
-  printf("%d\n\n", data->n);
-  
+  // printMatrix(B, n, 1);
+  printf("orden de matriz A: %d\n\n", n);
+
   solveSystem(A, &x, B, n);
   // printf("wa");
   printf("soluciones del sistema:\n");
   for (int i = 0; i < n; i++) {
     printf("%.2lf\n", x[i]);
   }  // por fin
+  printf("\n");
   free(A);
   free(B);
   // obtenidas las fuerzas (en kilonewtons), estas son las respuestas que
@@ -194,18 +196,15 @@ int evalSystem(Data* data) {
   }
   r = 0;
   for (int i = 0; i < data->s; i++) {
-    printf("wa");
+    // printf("wa");
     if (idxSupports[i]->is_fixed) {
       idxSupports[i]->reaction_y = x[(r++) + data->b];
       idxSupports[i]->reaction_x = x[(r++) + data->b];
-    }
-    else {
+    } else {
       idxSupports[i]->reaction_x = 0.0;
       idxSupports[i]->reaction_y = x[(r++) + data->b];
     }
-
   }
   free(x);
   return 1;
 }
-
