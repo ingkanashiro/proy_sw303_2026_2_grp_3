@@ -30,94 +30,98 @@ flags debug = {0};
 int main(int argc, char** argv) {
 	SetTraceLogLevel(LOG_NONE);
 
-  FILE* file;
-  char path[64] = "samples/node50.txt";
-  if (argc >= 2) {
-    if (argc == 2) {
-      if (argv[1][0] == '-' && argv[1][1] == 'g') {
-        debug = (flags){1, 1, 1, 1};
-      } else {
-        strcpy(path, argv[1]);  // !! wtf se raya con char pointer
-      }
-    }
+FILE* file;
+char path[64] = "samples/node50.txt";
+if (argc >= 2) {
+	if (argc == 2) {
+		if (argv[1][0] == '-' && argv[1][1] == 'g') {
+			debug = (flags){1, 1, 1, 1};
+		}
+		else {
+			strcpy(path, argv[1]);  // !! wtf se raya con char pointer
+		}
+	}
 
-    if (argc == 3) {
-      if (argv[2][0] == '-' && argv[2][1] == 'g') {
-        debug = (flags){1, 1, 1, 1};
-      } else {
-        if (strlen(argv[2]) > 2) {
-          printf(FERROR "error: " FRESET "unexpected debugging flag value.\n");
-          return 1;
-        }
+	if (argc == 3) {
+		strcpy(path, argv[1]);
 
-        int flag = (strlen(argv[2]) == 1)
-                       ? argv[2][0] - '0'
-                       : 10 * (argv[2][1] - '0') + argv[2][0];
+	if (argv[2][0] == '-' && argv[2][1] == 'g') {
+		debug = (flags){1, 1, 1, 1};
+	}
+	else {
+		if (strlen(argv[2]) > 2) {
+			printf(FERROR "error: " FRESET "unexpected debugging flag value.\n");
+			return 1;
+		}
 
-        if (flag < 0 || flag > 15) {
-          printf(FERROR "error: " FRESET "unexpected debugging flag value.\n");
-          return 1;
-        }
+		int flag = (strlen(argv[2]) == 1)
+					? argv[2][0] - '0'
+					: 10 * (argv[2][1] - '0') + argv[2][0];
 
-        switch (flag) {
-          case 0:
-            debug = (flags){0, 0, 0, 0};
-            break;
-          case 1:
-            debug = (flags){0, 0, 0, 1};
-            break;
-          case 2:
-            debug = (flags){0, 0, 1, 0};
-            break;
-          case 3:
-            debug = (flags){0, 0, 1, 1};
-            break;
-          case 4:
-            debug = (flags){0, 1, 0, 0};
-            break;
-          case 5:
-            debug = (flags){0, 1, 0, 1};
-            break;
-          case 6:
-            debug = (flags){0, 1, 1, 0};
-            break;
-          case 7:
-            debug = (flags){0, 1, 1, 1};
-            break;
-          case 8:
-            debug = (flags){1, 0, 0, 0};
-            break;
-          case 9:
-            debug = (flags){1, 0, 0, 1};
-            break;
-          case 10:
-            debug = (flags){1, 0, 1, 0};
-            break;
-          case 11:
-            debug = (flags){1, 0, 1, 1};
-            break;
-          case 12:
-            debug = (flags){1, 1, 0, 0};
-            break;
-          case 13:
-            debug = (flags){1, 1, 0, 1};
-            break;
-          case 14:
-            debug = (flags){1, 1, 1, 0};
-            break;
-          case 15:
-            debug = (flags){1, 1, 1, 1};
-            break;
-        }
-      }
-    }
+		if (flag < 0 || flag > 15) {
+			printf(FERROR "error: " FRESET "unexpected debugging flag value.\n");
+			return 1;
+		}
 
-    if (argc > 3) {
-      printf(FWARN "warning:" FRESET
-                   " expected 2 arguments, but got %d. extra arguments will be "
-                   "ignored.\n",
-             argc - 1);
-    }
+		switch (flag) {
+		case 0:
+			debug = (flags){0, 0, 0, 0};
+			break;
+		case 1:
+			debug = (flags){0, 0, 0, 1};
+			break;
+		case 2:
+			debug = (flags){0, 0, 1, 0};
+			break;
+		case 3:
+			debug = (flags){0, 0, 1, 1};
+			break;
+		case 4:
+			debug = (flags){0, 1, 0, 0};
+			break;
+		case 5:
+			debug = (flags){0, 1, 0, 1};
+			break;
+		case 6:
+			debug = (flags){0, 1, 1, 0};
+			break;
+		case 7:
+			debug = (flags){0, 1, 1, 1};
+			break;
+		case 8:
+			debug = (flags){1, 0, 0, 0};
+			break;
+		case 9:
+			debug = (flags){1, 0, 0, 1};
+			break;
+		case 10:
+			debug = (flags){1, 0, 1, 0};
+			break;
+		case 11:
+			debug = (flags){1, 0, 1, 1};
+			break;
+		case 12:
+			debug = (flags){1, 1, 0, 0};
+			break;
+		case 13:
+			debug = (flags){1, 1, 0, 1};
+			break;
+		case 14:
+			debug = (flags){1, 1, 1, 0};
+			break;
+		case 15:
+			debug = (flags){1, 1, 1, 1};
+			break;
+		}
+	}
+	}
+
+	if (argc > 3) {
+		printf(FWARN "warning:" FRESET
+				" expected 2 arguments, but got %d. extra arguments will be "
+				"ignored.\n",
+			argc - 1);
+		}
 	}
 
 	if (!getFile(&file, path)) {
