@@ -97,7 +97,7 @@ int main(int argc, char** argv) {
 
 	// TEST FOR RAW DATA
 	if (debug.show_modelling) {
-		printf(FWARN "debug: " FRESET "raw data retrieved:\n");
+		printf(FDEBUG "debug: " FRESET "raw data retrieved:\n");
 		for (int i = 0; raw_data[i] != NULL; i++) {
 			printf("\t%s", raw_data[i]);
 		}
@@ -107,12 +107,12 @@ int main(int argc, char** argv) {
 
 	if (debug.show_modelling) {
 
-		printf(FWARN "debug: " FRESET "nodes read: %d\n", data.n);
-		printf(FWARN "debug: " FRESET "bars read: %d\n", data.b);
-		printf(FWARN "debug: " FRESET "weights read: %d\n", data.w);
-		printf(FWARN "debug: " FRESET "supports read: %d\n", data.s);
+		printf(FDEBUG "debug: " FRESET "nodes read: %d\n", data.n);
+		printf(FDEBUG "debug: " FRESET "bars read: %d\n", data.b);
+		printf(FDEBUG "debug: " FRESET "weights read: %d\n", data.w);
+		printf(FDEBUG "debug: " FRESET "supports read: %d\n", data.s);
 	
-		printf(FWARN "debug: " FRESET "nodes retrieved:\n");
+		printf(FDEBUG "debug: " FRESET "nodes retrieved:\n");
 		for (int i = 0; i < 5; i++) {
 			printf("\tnode %d: (%f, %f)\n", i, data.nodes[i].x, data.nodes[i].x);
 		}
@@ -123,19 +123,19 @@ int main(int argc, char** argv) {
 	if (debug.show_physics) {
 		// this test looks weird, it may crash the program if used wrong lol
 
-		printf(FWARN "debug: " FRESET "fuerza de barra AB: %.2lf\n", data.bars[0].force);
-		printf(FWARN "debug: " FRESET "fuerza de barra AC: %.2lf\n", data.bars[1].force);
-		printf(FWARN "debug: " FRESET "fuerza de barra BC: %.2lf\n", data.bars[2].force);
-		printf(FWARN "debug: " FRESET "fuerza de barra BD: %.2lf\n", data.bars[3].force);
-		printf(FWARN "debug: " FRESET "fuerza de barra CD: %.2lf\n", data.bars[4].force);
-		printf(FWARN "debug: " FRESET "fuerza de barra CE: %.2lf\n", data.bars[5].force);
-		printf(FWARN "debug: " FRESET "fuerza de barra DE: %.2lf\n", data.bars[6].force);
-		printf(FWARN "debug: " FRESET "fuerza de reaccion x 1: %.2lf\n", data.supports[0].reaction_x);
-		printf(FWARN "debug: " FRESET "fuerza de reaccion y 1: %.2lf\n", data.supports[0].reaction_y);
-		printf(FWARN "debug: " FRESET "fuerza de reaccion x 2: %.2lf\n", data.supports[1].reaction_x);
-		printf(FWARN "debug: " FRESET "fuerza de reaccion y 2: %.2lf\n", data.supports[1].reaction_y);
-		printf(FWARN "debug: " FRESET "soporte 1 fijo?: %d\n", data.supports[0].is_fixed);
-		printf(FWARN "debug: " FRESET "soporte 2 fijo?: %d\n", data.supports[1].is_fixed);
+		printf(FDEBUG "debug: " FRESET "fuerza de barra AB: %.2lf\n", data.bars[0].force);
+		printf(FDEBUG "debug: " FRESET "fuerza de barra AC: %.2lf\n", data.bars[1].force);
+		printf(FDEBUG "debug: " FRESET "fuerza de barra BC: %.2lf\n", data.bars[2].force);
+		printf(FDEBUG "debug: " FRESET "fuerza de barra BD: %.2lf\n", data.bars[3].force);
+		printf(FDEBUG "debug: " FRESET "fuerza de barra CD: %.2lf\n", data.bars[4].force);
+		printf(FDEBUG "debug: " FRESET "fuerza de barra CE: %.2lf\n", data.bars[5].force);
+		printf(FDEBUG "debug: " FRESET "fuerza de barra DE: %.2lf\n", data.bars[6].force);
+		printf(FDEBUG "debug: " FRESET "fuerza de reaccion x 1: %.2lf\n", data.supports[0].reaction_x);
+		printf(FDEBUG "debug: " FRESET "fuerza de reaccion y 1: %.2lf\n", data.supports[0].reaction_y);
+		printf(FDEBUG "debug: " FRESET "fuerza de reaccion x 2: %.2lf\n", data.supports[1].reaction_x);
+		printf(FDEBUG "debug: " FRESET "fuerza de reaccion y 2: %.2lf\n", data.supports[1].reaction_y);
+		printf(FDEBUG "debug: " FRESET "soporte 1 fijo?: %d\n", data.supports[0].is_fixed);
+		printf(FDEBUG "debug: " FRESET "soporte 2 fijo?: %d\n", data.supports[1].is_fixed);
 	}
 
 	if (data.n < 1 || data.b < 1 || data.s < 1) {

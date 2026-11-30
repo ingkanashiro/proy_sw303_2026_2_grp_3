@@ -76,7 +76,7 @@ double determinant(double* A, int n) {
       // lugar
       // !! en el ternario
       if (debug.show_matrices) {
-        printf(FWARN "debug: " FRESET "determinants calculated: %d\n", ++z);
+        printf(FDEBUG "debug: " FRESET "determinants calculated: %d\n", ++z);
       }
 
       s += (((i % 2) ? -1 : 1)) * A[i * n + 0] *

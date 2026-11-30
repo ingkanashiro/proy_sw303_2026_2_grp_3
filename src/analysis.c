@@ -172,18 +172,18 @@ int evalSystem(Data* data) {
   }
 
   if (debug.show_matrices) {
-    printf(FWARN "debug:" FRESET " matriz A:\n");
+    printf(FDEBUG "debug:" FRESET " matriz A:\n");
     printMatrix(A, n, n);
-    printf(FWARN "debug:" FRESET " matriz B:\n");
+    printf(FDEBUG "debug:" FRESET " matriz B:\n");
     printMatrix(B, n, 1);
-    printf(FWARN "debug:" FRESET " orden de matriz A: %d\n", data->n);
+    printf(FDEBUG "debug:" FRESET " orden de matriz A: %d\n", data->n);
   }
   
   solveSystem(A, &x, B, n);
   // printf("wa");
 
   if (debug.show_matrices) {
-    printf(FWARN "debug:" FRESET " soluciones del sistema: ");
+    printf(FDEBUG "debug:" FRESET " soluciones del sistema: ");
     for (int i = 0; i < n; i++) {
       printf("\t%.2lf", x[i]);
     }  // por fin
