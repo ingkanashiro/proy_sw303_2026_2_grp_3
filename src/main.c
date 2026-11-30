@@ -32,9 +32,17 @@ int main(int argc, char** argv) {
 	SetTraceLogLevel(LOG_NONE);
 
 	FILE* file;
-	char path[64] = "samples/input50.txt";
+	char path[64] = "samples/node50.txt";
 	if (argc >= 2) {
-		strcpy(path, argv[1]);  // !! wtf se raya con char pointer
+
+		if (argc == 2) {
+			if (argv[1][0] == '-' && argv[1][1] == 'g') {
+				debug = (flags){1, 1, 1, 1};
+			}
+			else {
+				strcpy(path, argv[1]);  // !! wtf se raya con char pointer
+			}
+		}
 
 		if (argc == 3) {
 
