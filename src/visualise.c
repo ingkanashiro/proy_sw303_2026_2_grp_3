@@ -89,8 +89,10 @@ void drawStructure(Data* data) {
 	empiric_redius = (empiric_redius > 20.0f) ? 20.0f : empiric_redius;
 	empiric_redius = (empiric_redius < 4.0f) ? 4.0f : empiric_redius;
  
-	printf("empiric_thigtness_factor:  %f\n", empiric_thightness);
-	printf("empiric_radius_factor:  %f\n", empiric_redius);
+	if (debug.show_visual) {
+		printf(FDEBUG "debug: " FRESET "empiric_thigtness_factor:  %f\n", empiric_thightness);
+		printf(FDEBUG "debug: " FRESET "empiric_radius_factor:  %f\n", empiric_redius);
+	}
 
 	while (!WindowShouldClose()) {
 		BeginDrawing();
