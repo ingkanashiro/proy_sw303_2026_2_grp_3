@@ -75,7 +75,10 @@ double determinant(double* A, int n) {
       // !! esta invertido por algun motivo el signo xd, cambiamos 1 y -1 de
       // lugar
       // !! en el ternario
-      printf("determinants calculated: %d\n", ++z);
+      if (debug.show_matrices) {
+        printf(FWARN "debug: " FRESET "determinants calculated: %d\n", ++z);
+      }
+
       s += (((i % 2) ? -1 : 1)) * A[i * n + 0] *
            determinant((double*)B, n - 1);  // carajomierda
     } else {}
@@ -174,6 +177,7 @@ int solveSystem(double* A, double** x, double* B, int n) {
   long long total_steps = (long long)n * (n - 1) / 2;
   long long current_step = 0;
 
+  printf(FMSG "log: " FRESET "solving system...\n");
   for (int k = 0; k < n; k++) {
     int last = n - 1 - offset;
 
@@ -220,18 +224,27 @@ int solveSystem(double* A, double** x, double* B, int n) {
       current_step++;
       if (current_step % 50 == 0 || current_step == total_steps) {
         double percent = (double)current_step / total_steps * 100.0;
-        printf("\r" FMSG "progress:" FRESET " %.1f%% (%lld/%lld)\033[K",
-               percent, current_step, total_steps);
-        fflush(stdout);
-      }
-    }
-    offset++;
-  }
 
-  if (total_steps == 0) {
-    printf("\r" FMSG "progress:" FRESET " 100.0%%\033[K");
-  }
-  printf("\n" FSUCC "progress: " FRESET "completed.\n\n");
+        printf("\r│");
+        for (int progress = 0; progress < 20; progress++) {
+          printf((progress <= percent / 5) ? (FPROG "█" FRESET) : (FRESET "."));
+        }
+        printf(FRESET "│ %.1f%%", percent);
+
+        // printf("\r" FMSG "progress:" FRESET " %.1f%% (%lld/%lld)\033[K",
+          // percent, current_step, total_steps);
+        fflush(stdout);
+          
+          
+        }
+      }
+      offset++;
+    }
+    
+    if (total_steps == 0) {
+      printf("\r" FRESET "│" FPROG "████████████████████" FRESET "│ 100%%");
+    }
+    printf("\n");
 
   for (int i = 0; i < n; i++) {
     int col = n - 1 - i;

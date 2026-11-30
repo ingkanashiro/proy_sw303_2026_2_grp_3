@@ -160,7 +160,7 @@ int evalSystem(Data* data) {
       if (data->weights[j].origin == (data->nodes + i / 2)) {
         for (int k = 0; k < data->w; k++) {
           // printf("wa.%d.%d.%d\n", i, j, k);
-          if ((idxWeights[k] == &(data->weights[j]))) {
+          if (idxWeights[k] == &(data->weights[j])) {
             // printf("found weight of %.2lf at node %d\n", data->weights[j].force,
                   //  i / 2);
             B[(i + 1)] = data->weights[j].force;  // direccion y
@@ -171,19 +171,24 @@ int evalSystem(Data* data) {
     i++;
   }
 
-  printf(FMSG "log:" FRESET " matriz A:\n");
-  printMatrix(A, n, n);
-  printf(FMSG "log:" FRESET " matriz B:\n");
-  printMatrix(B, n, 1);
-  printf(FMSG "log:" FRESET " orden de matriz A: %d\n\n", data->n);
+  if (debug.show_matrices) {
+    printf(FWARN "debug:" FRESET " matriz A:\n");
+    printMatrix(A, n, n);
+    printf(FWARN "debug:" FRESET " matriz B:\n");
+    printMatrix(B, n, 1);
+    printf(FWARN "debug:" FRESET " orden de matriz A: %d\n", data->n);
+  }
   
   solveSystem(A, &x, B, n);
   // printf("wa");
-  printf(FMSG "log:" FRESET " soluciones del sistema: ");
-  for (int i = 0; i < n; i++) {
-    printf("\t%.2lf", x[i]);
-  }  // por fin
-  printf("\n");
+
+  if (debug.show_matrices) {
+    printf(FWARN "debug:" FRESET " soluciones del sistema: ");
+    for (int i = 0; i < n; i++) {
+      printf("\t%.2lf", x[i]);
+    }  // por fin
+    printf("\n");
+  }
   free(A);
   free(B);
   // obtenidas las fuerzas (en kilonewtons), estas son las respuestas que

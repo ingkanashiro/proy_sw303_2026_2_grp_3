@@ -14,88 +14,149 @@
 #define ERROR_UNPROCESSABLE 422
 #define SUCCESS 200  // no lo podemos usar xd, retorniariamos main temprano
 
+/* DEBUG FLAGS
+	The debug flags makes certain modules verbose. Flag values for each module are shown next:
+
+	0: none
+	1: physics
+	2: matrices
+	4: modelling
+	8: visualisation
+
+	You can also add '-g' to the input to set all debug tools on.
+*/
+flags debug = {0};
+
 int main(int argc, char** argv) {
 
-  SetTraceLogLevel(LOG_NONE);
+	SetTraceLogLevel(LOG_NONE);
 
-  FILE* file;
-  char path[64] = "samples/input50.txt";
-  if (argc >= 2) {
-    strcpy(path, argv[1]);  // !! wtf se raya con char pointer
+	FILE* file;
+	char path[64] = "samples/input50.txt";
+	if (argc >= 2) {
+		strcpy(path, argv[1]);  // !! wtf se raya con char pointer
 
-    if (argc > 2) {
-      printf(
-          FWARN "warning:" FRESET " expected 1 argument, but got %d. extra arguments will be ignored.\n",
-          argc - 1);
-    }
-  }
+		if (argc == 3) {
 
-  if (!getFile(&file, path)) {
-    printf(FERROR "error:" FRESET " file '%s' could not be found.\n", path);
-    return ERROR_NOT_FOUND;
-  }
+			if (argv[2][0] == '-' && argv[2][1] == 'g') {
+				debug = (flags){1, 1, 1, 1};
+			}
+			else {
+				if (strlen(argv[2]) > 2) {
+					printf(FERROR "error: " FRESET "unexpected debugging flag value.\n");
+					return 1;
+				}
 
-  char** raw_data = (char**)malloc(2048 * 256 * sizeof(char));
-  fetchData(file, &raw_data);
+				int flag = (strlen(argv[2]) == 1) 
+							? argv[2][0] - '0'
+							: 10 * (argv[2][1] - '0') + argv[2][0];
 
-  // TEST FOR RAW DATA
-  // for (int i = 0; raw_data[i] != NULL; i++) {
-  //     printf("%s", raw_data[i]);
-  // }
+				if (flag < 0 || flag > 15) {
+					printf(FERROR "error: " FRESET "unexpected debugging flag value.\n");
+					return 1;
+				}
 
-  Data data = interpretData(raw_data);
+				switch (flag) {
+					case 0:		debug = (flags){ 0, 0, 0, 0 };		break;
+					case 1:		debug = (flags){ 0, 0, 0, 1 };		break;
+					case 2:		debug = (flags){ 0, 0, 1, 0 };		break;
+					case 3:		debug = (flags){ 0, 0, 1, 1 };		break;
+					case 4:		debug = (flags){ 0, 1, 0, 0 };		break;
+					case 5:		debug = (flags){ 0, 1, 0, 1 };		break;
+					case 6:		debug = (flags){ 0, 1, 1, 0 };		break;
+					case 7:		debug = (flags){ 0, 1, 1, 1 };		break;
+					case 8:		debug = (flags){ 1, 0, 0, 0 };		break;
+					case 9:		debug = (flags){ 1, 0, 0, 1 };		break;
+					case 10:	debug = (flags){ 1, 0, 1, 0 };		break;
+					case 11:	debug = (flags){ 1, 0, 1, 1 };		break;
+					case 12:	debug = (flags){ 1, 1, 0, 0 };		break;
+					case 13:	debug = (flags){ 1, 1, 0, 1 };		break;
+					case 14:	debug = (flags){ 1, 1, 1, 0 };		break;
+					case 15:	debug = (flags){ 1, 1, 1, 1 };		break;
+				}
+			}
+		}
 
-  // TEST FOR INTERPRETTED DATA
-  // printf("INPUT RETRIEVED:\n");
-  // printf("%d\n", data.n);
-  // printf("%d\n", data.b);
-  // printf("%d\n", data.w);
-  // printf("%d\n", data.s);
+		if (argc > 3) {
+			printf(
+				FWARN "warning:" FRESET " expected 2 arguments, but got %d. extra arguments will be ignored.\n",
+				argc - 1
+			);
+		}
+	}
 
-  // printf("\n\nNODES RETRIEVED:\n");
-  // for (int i = 0; i < 5; i++) {
-  //     printf("node %d: (%f, %f)\n", i, data.nodes[i].x, data.nodes[i].x);
-  // }
+	if (!getFile(&file, path)) {
+		printf(FERROR "error:" FRESET " file '%s' could not be found.\n", path);
+		return ERROR_NOT_FOUND;
+	}
 
-  evalSystem(&data);
+	char** raw_data = (char**)malloc(2048 * 256 * sizeof(char));
+	fetchData(file, &raw_data);
+	
+	printf(FMSG "log: " FRESET "received data from input file.\n");
 
-  // printf("fuerza de barra AB: %.2lf\n", data.bars[0].force);
-  // printf("fuerza de barra AC: %.2lf\n", data.bars[1].force);
-  // printf("fuerza de barra BC: %.2lf\n", data.bars[2].force);
-  // printf("fuerza de barra BD: %.2lf\n", data.bars[3].force);
-  // printf("fuerza de barra CD: %.2lf\n", data.bars[4].force);
-  // printf("fuerza de barra CE: %.2lf\n", data.bars[5].force);
-  // printf("fuerza de barra DE: %.2lf\n", data.bars[6].force);
-  // printf("fuerza de reaccion x 1: %.2lf\n", data.supports[0].reaction_x);
-  // printf("fuerza de reaccion y 1: %.2lf\n", data.supports[0].reaction_y);
-  // #define SIX_SEVEN 67
-  // printf("fuerza de reaccion x 2: %.2lf\n", data.supports[1].reaction_x);
-  // printf("fuerza de reaccion y 2: %.2lf\n", data.supports[1].reaction_y);
-  // printf("soporte 1 fijo?: %d\n", data.supports[0].is_fixed);
-  // printf("soporte 2 fijo?: %d\n\n", data.supports[1].is_fixed);
+	// TEST FOR RAW DATA
+	if (debug.show_modelling) {
+		printf(FWARN "debug: " FRESET "raw data retrieved:\n");
+		for (int i = 0; raw_data[i] != NULL; i++) {
+			printf("\t%s", raw_data[i]);
+		}
+	}
 
-  // printf("nodes: %d", data.n);
-  // printf("bars: %d", data.b);
-  // printf("supports: %d", data.s);
-  // printf("weights: %d", data.w);
-  if (data.n < 1 || data.b < 1 || data.s < 1) {
-    printf(FERROR "error: " FRESET "system invalid, stopping process\n");
-    return ERROR_NOT_FOUND;
-  }
-  int balanced = isBalanced(data.weights, data.w, data.supports, data.s);
-  if (balanced == -1) {
-    printf(
-        FERROR "error:" FRESET " cannot know the state of system. amount of weights or supports might be incorrect.\n");
-    return ERROR_UNPROCESSABLE;
-  }
+	Data data = interpretData(raw_data);
 
-  if (balanced) {
-    printf(FSUCC "success: " FRESET "the system is balanced, we proceed with rendering\n");
-    drawStructure(&data);
-  } else {
-    printf(FWARN "warning:" FRESET " system is not balanced. system will now halt.\n");
-    return ERROR_UNPROCESSABLE;
-  }
+	if (debug.show_modelling) {
 
-  return 0;
+		printf(FWARN "debug: " FRESET "nodes read: %d\n", data.n);
+		printf(FWARN "debug: " FRESET "bars read: %d\n", data.b);
+		printf(FWARN "debug: " FRESET "weights read: %d\n", data.w);
+		printf(FWARN "debug: " FRESET "supports read: %d\n", data.s);
+	
+		printf(FWARN "debug: " FRESET "nodes retrieved:\n");
+		for (int i = 0; i < 5; i++) {
+			printf("\tnode %d: (%f, %f)\n", i, data.nodes[i].x, data.nodes[i].x);
+		}
+	}	
+
+	evalSystem(&data);
+
+	if (debug.show_physics) {
+		// this test looks weird, it may crash the program if used wrong lol
+
+		printf(FWARN "debug: " FRESET "fuerza de barra AB: %.2lf\n", data.bars[0].force);
+		printf(FWARN "debug: " FRESET "fuerza de barra AC: %.2lf\n", data.bars[1].force);
+		printf(FWARN "debug: " FRESET "fuerza de barra BC: %.2lf\n", data.bars[2].force);
+		printf(FWARN "debug: " FRESET "fuerza de barra BD: %.2lf\n", data.bars[3].force);
+		printf(FWARN "debug: " FRESET "fuerza de barra CD: %.2lf\n", data.bars[4].force);
+		printf(FWARN "debug: " FRESET "fuerza de barra CE: %.2lf\n", data.bars[5].force);
+		printf(FWARN "debug: " FRESET "fuerza de barra DE: %.2lf\n", data.bars[6].force);
+		printf(FWARN "debug: " FRESET "fuerza de reaccion x 1: %.2lf\n", data.supports[0].reaction_x);
+		printf(FWARN "debug: " FRESET "fuerza de reaccion y 1: %.2lf\n", data.supports[0].reaction_y);
+		printf(FWARN "debug: " FRESET "fuerza de reaccion x 2: %.2lf\n", data.supports[1].reaction_x);
+		printf(FWARN "debug: " FRESET "fuerza de reaccion y 2: %.2lf\n", data.supports[1].reaction_y);
+		printf(FWARN "debug: " FRESET "soporte 1 fijo?: %d\n", data.supports[0].is_fixed);
+		printf(FWARN "debug: " FRESET "soporte 2 fijo?: %d\n", data.supports[1].is_fixed);
+	}
+
+	if (data.n < 1 || data.b < 1 || data.s < 1) {
+		printf(FERROR "error: " FRESET "system invalid, stopping process\n");
+		return ERROR_NOT_FOUND;
+	}
+	int balanced = isBalanced(data.weights, data.w, data.supports, data.s);
+	if (balanced == -1) {
+		printf(
+			FERROR "error:" FRESET " cannot know the state of system. amount of weights or supports might be incorrect.\n");
+		return ERROR_UNPROCESSABLE;
+	}
+	printf(FMSG "log: " FRESET "checked system balance.\n");
+
+	if (balanced) {
+		printf(FMSG "log: " FRESET "the system is balanced, we proceed with rendering\n");
+		drawStructure(&data);
+	} else {
+		printf(FWARN "warning:" FRESET " system is not balanced. system will now halt.\n");
+		return ERROR_UNPROCESSABLE;
+	}
+
+	return 0;
 }

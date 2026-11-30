@@ -14,6 +14,16 @@
 #define FSUCC   "\x1b[1;32m"
 #define FMSG    "\x1b[1;34m"
 #define FWARN   "\x1b[1;35m"
+#define FPROG   "\x1b[1;32;42m"
+
+typedef struct {
+  unsigned int show_visual    : 1;
+  unsigned int show_modelling : 1;
+  unsigned int show_matrices  : 1;
+  unsigned int show_physics   : 1;
+} flags;
+
+extern flags debug;
 
 /* La estructura Node contiene la información de un nodo de la estructura plana,
 esto es, sus coordenadas */
