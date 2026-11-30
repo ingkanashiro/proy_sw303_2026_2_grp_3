@@ -171,6 +171,9 @@ int solveSystem(double* A, double** x, double* B, int n) {
   // eliminacion normal, sera optimizada con lo de arriba despues (O(n^3))
   int offset = 0;
 
+  long long total_steps = (long long)n * (n - 1) / 2;
+  long long current_step = 0;
+
   for (int k = 0; k < n; k++) {
     int last = n - 1 - offset;
 
@@ -210,15 +213,25 @@ int solveSystem(double* A, double** x, double* B, int n) {
       
       double factor = A[l * n + k] / A[last * n + k];
       for (int m = 0; m < n; m++) {
-        printf(FMSG "progress:" FRESET " (%d/%d)\n", l * n + m, last * n);
         A[l * n + m] -= factor * A[last * n + m];
       }
       B[l] -= factor * B[last];
+
+      current_step++;
+      if (current_step % 50 == 0 || current_step == total_steps) {
+        double percent = (double)current_step / total_steps * 100.0;
+        printf("\r" FMSG "progress:" FRESET " %.1f%% (%lld/%lld)\033[K",
+               percent, current_step, total_steps);
+        fflush(stdout);
+      }
     }
     offset++;
   }
 
-  printf(FSUCC "progress: " FRESET "completed.\n\n");
+  if (total_steps == 0) {
+    printf("\r" FMSG "progress:" FRESET " 100.0%%\033[K");
+  }
+  printf("\n" FSUCC "progress: " FRESET "completed.\n\n");
 
   for (int i = 0; i < n; i++) {
     int col = n - 1 - i;
