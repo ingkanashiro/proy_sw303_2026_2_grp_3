@@ -4,6 +4,7 @@
 #include "../include/types.h"
 
 #define MY_BLACK CLITERAL(Color){30, 30, 30, 255}
+#define MY_BLACK_ALPHA CLITERAL(Color){30, 30, 30, 255}
 #define MY_WHITE CLITERAL(Color){238, 232, 255, 255}
 #define MY_RED CLITERAL(Color){234, 98, 114, 255}
 #define MY_ORANGE CLITERAL(Color){229, 140, 98, 255}
