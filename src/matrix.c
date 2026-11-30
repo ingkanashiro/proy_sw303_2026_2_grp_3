@@ -174,6 +174,9 @@ int solveSystem(double* A, double** x, double* B, int n) {
   long long total_steps = (long long)n * (n - 1) / 2;
   long long current_step = 0;
 
+  double det;
+  int calcDet = 0;
+
   for (int k = 0; k < n; k++) {
     int last = n - 1 - offset;
 
@@ -191,9 +194,7 @@ int solveSystem(double* A, double** x, double* B, int n) {
     if (max < 1e-12) return 0;  // CU04
 
     // printf("[matrix] wa\n");
-    // double det = determinant(A, n);
-    // printf("%lf\n", det);
-    // if (det < 1e-9 && det > -1e-9) return 0;  // CU04
+    
     // printf("[matrix] wa\n");
     if (maxIdx != last) {
       // printf("[matrix] wa\n");
@@ -223,6 +224,13 @@ int solveSystem(double* A, double** x, double* B, int n) {
         printf("\r" FMSG "progress:" FRESET " %.1f%% (%lld/%lld)\033[K",
                percent, current_step, total_steps);
         fflush(stdout);
+      }
+
+      if (current_step / total_steps < 0.5f && !calcDet) {
+        calcDet = 1;
+        double det = determinant(A, n);
+        printf("%lf\n", det);
+        if (det < 1e-9 && det > -1e-9) return 0;  // CU04
       }
     }
     offset++;
