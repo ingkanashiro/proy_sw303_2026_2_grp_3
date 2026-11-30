@@ -199,9 +199,7 @@ int solveSystem(double* A, double** x, double* B, int n) {
     if (max < 1e-12) return 0;  // CU04
 
     // printf("[matrix] wa\n");
-    // double det = determinant(A, n);
-    // printf("%lf\n", det);
-    // if (det < 1e-9 && det > -1e-9) return 0;  // CU04
+
     // printf("[matrix] wa\n");
     if (maxIdx != last) {
       // printf("[matrix] wa\n");
@@ -227,23 +225,27 @@ int solveSystem(double* A, double** x, double* B, int n) {
       if (current_step % 50 == 0 || current_step == total_steps) {
         double percent = (double)current_step / total_steps * 100.0;
 
-        printf("\r  |");
+        printf("\r  [");
         for (int progress = 0; progress < 20; progress++) {
-          printf((progress <= percent / 5) ? (FPROG "#" FRESET) : (FRESET "."));
+          printf(((progress < percent / 5)
+                      ? ((progress == percent / 5) ? (FPROG "=" FRESET)
+                                                   : (FPROG ">" FRESET))
+                      : (FRESET "-")));
         }
-        printf(FRESET "| %.1f%%\033[K", percent);
+        printf(FRESET "] %.1f%%\033[K", percent);
 
         // printf("\r" FMSG "progress:" FRESET " %.1f%% (%lld/%lld)\033[K",
         // percent, current_step, total_steps);
         fflush(stdout);
+        
       }
+      // if (current_step / total_steps < 0.5f && !calcDet) {
+      //   calcDet = 1;
+      //   double det = determinant(A, n);
+      //   printf("%lf\n", det);
+      //   // if (det < 1e-9 && det > -1e-9) return 0;  // CU04
+      // }
     }
-    // if (current_step / total_steps < 0.5f && !calcDet) {
-      // calcDet = 1;
-      // double det = determinant(A, n);
-      // printf("%lf\n", det);
-      // if (det < 1e-9 && det > -1e-9) return 0;  // CU04
-    // }
     offset++;
   }
 
