@@ -19,7 +19,7 @@ int main(int argc, char** argv) {
   SetTraceLogLevel(LOG_NONE);
 
   FILE* file;
-  char path[64] = "samples/node18.txt";
+  char path[64] = "samples/input50.txt";
   if (argc >= 2) {
     strcpy(path, argv[1]);  // !! wtf se raya con char pointer
 

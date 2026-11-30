@@ -184,9 +184,9 @@ int solveSystem(double* A, double** x, double* B, int n) {
     if (max < 1e-12) return 0;  // CU04
 
     // printf("[matrix] wa\n");
-    double det = determinant(A, n);
-    // printf("%lf\n", det);
-    if (det < 1e-9 && det > -1e-9) return 0;  // CU04
+    // double det = determinant(A, n);
+    // // printf("%lf\n", det);
+    // if (det < 1e-9 && det > -1e-9) return 0;  // CU04
     // printf("[matrix] wa\n");
     if (maxIdx != last) {
       // printf("[matrix] wa\n");
