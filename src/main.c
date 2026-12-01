@@ -6,6 +6,7 @@
 #include "../include/matrix.h"
 #include "../include/modelling.h"
 #include "../include/visualise.h"
+#include "../include/output.h"
 
 #define ERROR_SYNTAX 400
 #define ERROR_FORBIDDEN 403
