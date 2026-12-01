@@ -17,6 +17,49 @@ int outputFile(Data data, int isStable) {
         return 0;
     }
 
+    printf("\n" FMSG "RESULTS" FRESET "\n\n");
+
+    printf("%-10s %-15s %-15s\n", "BARRA", "FUERZA (kN)", "ESTADO");
+    printf("----------------------------------------\n");
+
+    for (int i = 0; i < data.b; i++) {
+        int origin_id = (int)(data.bars[i].origin - data.nodes);
+        int dest_id   = (int)(data.bars[i].dest - data.nodes);
+        double force  = data.bars[i].force;
+
+        const char* estado;
+        if (fabs(force) < EPSILON) {
+            estado = "nula";
+            force = 0.0;
+        } else if (force > 0) {
+            estado = "tracción";
+        } else {
+            estado = "compresión";
+        }
+
+        char barra_id[16];
+        snprintf(barra_id, sizeof(barra_id), "%d:%d", origin_id, dest_id);
+
+        printf("%-10s %-15.3lf %-15s\n", barra_id, force, estado);
+    }
+
+    printf("\n%-10s %-20s\n", "APOYO", "REACCION (kN) (x, y)");
+    printf("----------------------------------------\n");
+    for (int i = 0; i < data.s; i++) {
+        int target_id = (int)(data.supports[i].target - data.nodes);
+        printf("%-10d (%.3lf, %.3lf)\n", 
+               target_id, 
+               data.supports[i].reaction_x, 
+               data.supports[i].reaction_y);
+    }
+
+    printf("\n" FYELLOW "VEREDICTO:" FRESET "\n");
+    if (isStable) {
+        printf(FSUCC "-> El sistema es estable." FRESET "\n\n");
+    } else {
+        printf(FERROR "-> El sistema no es estable." FRESET "\n\n");
+    }
+
     fprintf(fp, "REPORT \n");
     fprintf(fp, "Estado del sistema: %s\n", isStable ? "EQUILIBRADO" : "NO EQUILIBRADO");
     fprintf(fp, "Cantidad de Nodos: %d\n", data.n);

@@ -191,9 +191,11 @@ if (argc >= 2) {
 
 	if (balanced) {
 		printf(FMSG "log: " FRESET "the system is balanced, we proceed with rendering\n");
+		outputFile(data,balanced);
 		drawStructure(&data);
 	} else {
 		printf(FWARN "warning:" FRESET " system is not balanced. system will now halt.\n");
+		outputFile(data,balanced);
 		return ERROR_UNPROCESSABLE;
 	}
 
