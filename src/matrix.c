@@ -44,6 +44,10 @@ void printMatrix(double* A, int n, int m) {
 
 double determinant(double* A, int n) {
   static int z = 0;
+  static int depth = 0;
+  static double det_prog = 0.0;
+  static double last_prog = -1.0;
+  static double cur_w = 1.0;
   // printf("determinante: %d\n", n);
   if (n <= 0) return 0.0;
   if (n == 3)
@@ -53,9 +57,50 @@ double determinant(double* A, int n) {
   if (n == 2) return A[0] * A[3] - A[1] * A[2];
   if (n == 1) return A[0];
 
+  int track = (depth < 4);
+  double parent_w = cur_w;
+  double branch_w = 0.0;
+  int split = 0;
+
+  if (depth == 0) {
+    det_prog = 0.0;
+    last_prog = -1.0;
+    parent_w = 1.0;
+    cur_w = 1.0;
+    printf(FMSG "log: " FRESET "calculating determinant..\n");
+  }
+
+  if (track) {
+    int nz = 0;
+    for (int i = 0; i < n; i++) {
+      if (A[i * n + 0] >= 1e-9 || A[i * n + 0] <= -1e-9) nz++;
+    }
+    if (nz == 0) {
+      det_prog += parent_w;
+      double percent = det_prog * 100.0;
+      if (percent > 100.0) percent = 100.0;
+      if (det_prog - last_prog >= 0.001 || det_prog >= 0.999999) {
+        last_prog = det_prog;
+        printf("\r  [");
+        for (int progress = 0; progress < 20; progress++) {
+          printf((progress <= percent / 5) ? (FSUCC "=" FRESET) : (FRESET "-"));
+        }
+        printf(FRESET "] %.1f%%\033[K", percent);
+        fflush(stdout);
+      }
+      if (depth == 0) printf("\n");
+      return 0.0;
+    }
+    branch_w = parent_w / nz;
+    split = (depth < 3 && n > 4);
+    // printf("wa track\n");
+  }
+  // printf("wa depth = %d\n", depth);
+  
   double s = 0;
   int j = 0;  // primera columna
   for (int i = 0; i < n; i++) {
+    // printf("wa.%d\n", i);
     if (A[i * n + 0] >= 1e-9 || A[i * n + 0] <= -1e-9) {
       double B[n - 1][n - 1];
 
@@ -79,11 +124,45 @@ double determinant(double* A, int n) {
       if (debug.show_matrices) {
         printf(FDEBUG "debug: " FRESET "determinants calculated: %d\n", ++z);
       }
-
+      // printf("wa lol\n");
+      
+      if (track) cur_w = branch_w;
+      depth++;
       s += (((i % 2) ? -1 : 1)) * A[i * n + 0] *
-           determinant((double*)B, n - 1);  // carajomierda
+      determinant((double*)B, n - 1);  // carajomierda
+      // printf("wa lol 2\n");
+      depth--;
+      if (track) {
+        // printf("wa progress bar\n");
+
+        cur_w = parent_w;
+        if (!split) {
+          det_prog += branch_w;
+          double percent = det_prog * 100.0;
+          if (percent > 100.0) percent = 100.0;
+          if (det_prog - last_prog >= 0.001 || det_prog >= 0.999999) {
+            last_prog = det_prog;
+            printf("\r  [");
+            for (int progress = 0; progress < 20; progress++) {
+              printf((progress <= percent / 5) ? (FSUCC "=" FRESET)
+                                               : (FRESET "-"));
+            }
+            printf(FRESET "] %.1f%%\033[K", percent);
+            fflush(stdout);
+          }
+        }
+      }
     } else {
     }
+  }
+
+  if (depth == 0) {
+    printf("\r  [");
+    for (int progress = 0; progress < 20; progress++) {
+      printf(FSUCC "=" FRESET);
+    }
+    printf(FRESET "] 100.0%%\033[K\n");
+    fflush(stdout);
   }
 
   return s;
@@ -179,7 +258,7 @@ int solveSystem(double* A, double** x, double* B, int n) {
   long long total_steps = (long long)n * (n - 1) / 2;
   long long current_step = 0;
 
-  // int calcDet = 0;
+  int calcDet = 0;
 
   printf(FMSG "log: " FRESET "solving system...\n");
   for (int k = 0; k < n; k++) {
@@ -234,14 +313,13 @@ int solveSystem(double* A, double** x, double* B, int n) {
         // printf("\r" FMSG "progress:" FRESET " %.1f%% (%lld/%lld)\033[K",
         // percent, current_step, total_steps);
         fflush(stdout);
-        
       }
-      // if (current_step / total_steps < 0.5f && !calcDet) {
-      //   calcDet = 1;
-      //   double det = determinant(A, n);
-      //   printf("%lf\n", det);
-      //   // if (det < 1e-9 && det > -1e-9) return 0;  // CU04
-      // }
+      if (current_step / total_steps < 0.5f && !calcDet) {
+        calcDet = 1;
+        // double det = determinant(A, n);
+        // printf("%lf\n", det);
+        // if (det < 1e-9 && det > -1e-9) return 0;  // CU04
+      }
     }
     offset++;
   }
