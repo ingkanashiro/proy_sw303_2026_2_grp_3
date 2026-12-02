@@ -4,9 +4,9 @@
 
 #include "../include/types.h"
 
-#define CANVAS_WIDTH 800
-#define CANVAS_HEIGHT 450
-#define CANVAS_MARGIN 50.0f
+#define CANVAS_WIDTH 1600
+#define CANVAS_HEIGHT 900
+#define CANVAS_MARGIN 80.0f
 
 typedef struct {
 	float min_x;
@@ -71,9 +71,11 @@ void drawStructure(Data* data) {
 		reduction_y = 1.0f / (max_y - min_y);
 	}
 
-	sp.base_size = (reduction_x < reduction_y) ? CANVAS_WIDTH : CANVAS_HEIGHT;
+	int use_x = (max_x - min_y) * reduction_x * (CANVAS_WIDTH - 2 * CANVAS_MARGIN) < (CANVAS_HEIGHT - 2 * CANVAS_MARGIN);
+	
+	sp.base_size = (use_x) ? CANVAS_WIDTH : CANVAS_HEIGHT;
 	sp.base_size -= 2 * CANVAS_MARGIN;
-	sp.reduction_factor = (reduction_x < reduction_y) ? reduction_x : reduction_y;
+	sp.reduction_factor = (use_x) ? reduction_x : reduction_y;
 
 	// drawing params
 	int lower_side = (CANVAS_HEIGHT < CANVAS_WIDTH) ? CANVAS_HEIGHT : CANVAS_WIDTH;
@@ -125,7 +127,6 @@ void drawStructure(Data* data) {
 	InitWindow(CANVAS_WIDTH, CANVAS_HEIGHT, "Test Raylib");
 	SetTargetFPS(60);
 
-
 	while (!WindowShouldClose()) {
 		BeginDrawing();
 		ClearBackground(color_background);
@@ -175,37 +176,37 @@ void drawStructure(Data* data) {
 		}
 
 		// Draw supports
-		for(int i = 0; i < data->s; i++) {
+		for (int i = 0; i < data->s; i++) {
 			Support tsupport = data->supports[i];
 			Node tnode = *(tsupport.target);
-			
+
 			float tx = transformX(sp, tnode.x);
 			float ty = transformY(sp, tnode.y);
 
 			Vector2 v1 = {tx, ty};
-			Vector2 v2 = {tx-15.0f, ty+20.0f};
-			Vector2 v3 = {tx+15.0f, ty+20.0f};
+			Vector2 v2 = {tx - 15.0f, ty + 20.0f};
+			Vector2 v3 = {tx + 15.0f, ty + 20.0f};
 
 			DrawTriangle(v1, v2, v3, WHITE);
 
-			Vector2 base_pos = {tx, ty+30.0f};
+			Vector2 base_pos = {tx, ty + 30.0f};
 
 			if (tsupport.is_fixed) {
 				DrawCircle(base_pos.x, base_pos.y, 4.0f, WHITE);
-				DrawCircle(base_pos.x-12.0f, base_pos.y, 4.0f, WHITE);
-				DrawCircle(base_pos.x+12.0f, base_pos.y, 4.0f, WHITE);
+				DrawCircle(base_pos.x - 12.0f, base_pos.y, 4.0f, WHITE);
+				DrawCircle(base_pos.x + 12.0f, base_pos.y, 4.0f, WHITE);
 			}
 		}
 
 		// Draw color legend
 		DrawRectangle(5.0f, 5.0f, 230.0f, 110.0f, color_hover_background);
-		
+
 		snprintf(text_buffer, sizeof text_buffer, "[X] %s: %d", "Tracción", count_stressed_bars);
 		DrawText(text_buffer, 20.0f, 10.0f, 20.0f, color_bar_stressed);
-		
+
 		snprintf(text_buffer, sizeof text_buffer, "[X] %s: %d", "Sin fuerzas", count_null_bars);
 		DrawText(text_buffer, 20.0f, 30.0f, 20.0f, color_null_force);
-		
+
 		snprintf(text_buffer, sizeof text_buffer, "[X] %s: %d", "Compresión", count_compressed_bars);
 		DrawText(text_buffer, 20.0f, 50.0f, 20.0f, color_bar_compressed);
 
@@ -222,16 +223,12 @@ void drawStructure(Data* data) {
 }
 
 float transformX(ScaleParameters sp, float x) {
-	float tx = (x - sp.origin_x) * sp.reduction_factor;
-	tx *= (sp.base_size - 2 * CANVAS_MARGIN);
-	tx += CANVAS_WIDTH / 2;
+	float tx = (CANVAS_WIDTH / 2) + (x - sp.origin_x) * sp.reduction_factor * sp.base_size;
 	return tx;
 }
 
 float transformY(ScaleParameters sp, float y) {
-	float ty = (y - sp.origin_y) * sp.reduction_factor;
-	ty *= (sp.base_size - 2 * CANVAS_MARGIN);
-	ty = CANVAS_HEIGHT / 2 - ty;
+	float ty = (CANVAS_HEIGHT / 2) - (y - sp.origin_y) * sp.reduction_factor * sp.base_size;
 	return ty;
 }
 
