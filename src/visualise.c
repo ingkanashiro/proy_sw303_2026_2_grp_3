@@ -71,7 +71,7 @@ void drawStructure(Data* data) {
 		reduction_y = 1.0f / (max_y - min_y);
 	}
 
-	int use_x = (max_x - min_y) * reduction_x * (CANVAS_WIDTH - 2 * CANVAS_MARGIN) < (CANVAS_HEIGHT - 2 * CANVAS_MARGIN);
+	int use_x = (max_y - min_y) * reduction_x * (CANVAS_WIDTH - 2 * CANVAS_MARGIN) < (CANVAS_HEIGHT - 2 * CANVAS_MARGIN);
 	
 	sp.base_size = (use_x) ? CANVAS_WIDTH : CANVAS_HEIGHT;
 	sp.base_size -= 2 * CANVAS_MARGIN;
