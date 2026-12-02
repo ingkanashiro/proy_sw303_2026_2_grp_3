@@ -174,6 +174,29 @@ void drawStructure(Data* data) {
 			DrawCircle(tx, ty, empiric_redius, color_node);
 		}
 
+		// Draw supports
+		for(int i = 0; i < data->s; i++) {
+			Support tsupport = data->supports[i];
+			Node tnode = *(tsupport.target);
+			
+			float tx = transformX(sp, tnode.x);
+			float ty = transformY(sp, tnode.y);
+
+			Vector2 v1 = {tx, ty};
+			Vector2 v2 = {tx-15.0f, ty+20.0f};
+			Vector2 v3 = {tx+15.0f, ty+20.0f};
+
+			DrawTriangle(v1, v2, v3, WHITE);
+
+			Vector2 base_pos = {tx, ty+30.0f};
+
+			if (tsupport.is_fixed) {
+				DrawCircle(base_pos.x, base_pos.y, 4.0f, WHITE);
+				DrawCircle(base_pos.x-12.0f, base_pos.y, 4.0f, WHITE);
+				DrawCircle(base_pos.x+12.0f, base_pos.y, 4.0f, WHITE);
+			}
+		}
+
 		// Draw color legend
 		DrawRectangle(5.0f, 5.0f, 230.0f, 110.0f, color_hover_background);
 		
