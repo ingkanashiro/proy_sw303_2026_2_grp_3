@@ -4,9 +4,8 @@
 
 #include "../include/types.h"
 
-#define CANVAS_WIDTH 1600
-#define CANVAS_HEIGHT 900
-#define CANVAS_MARGIN 80.0f
+#define CANVAS_WIDTH 1280
+#define CANVAS_HEIGHT 720
 
 typedef struct {
 	float min_x;
@@ -22,8 +21,70 @@ float transformY(ScaleParameters sp, float y);
 Color HexToColor(long long hex);
 Color Interpolate(Color color_1, Color color_2, float ip);
 
+void drawTooltip(char* text, float tx, float ty, int font_size, int offset) {
+	int textSize = MeasureText(text, font_size);
+	int textMargin = font_size/2;
+	DrawRectangleRounded((Rectangle){
+		.height = (font_size)*2 + 2,
+		.width = textMargin + (textSize) + textMargin + 2,
+		.x = tx - (textMargin + (textSize) + textMargin)/2 - 1,
+		.y = ty - (offset + (font_size*2)) - 1
+	}, 0.3f, 8, WHITE);
+	DrawTriangle((Vector2){
+		.x = tx,
+		.y = ty - ((offset + (font_size*2)) - (font_size)*2) + 5
+	},(Vector2){
+		.x = tx + 4,
+		.y = ty - ((offset + (font_size*2)) - (font_size)*2)
+	},(Vector2){
+		.x = tx - 4,
+		.y = ty - ((offset + (font_size*2)) - (font_size)*2)
+	}, WHITE);
+
+	DrawRectangleRounded((Rectangle){
+		.height = (font_size)*2,
+		.width = textMargin + (textSize) + textMargin,
+		.x = tx - (textMargin + (textSize) + textMargin)/2,
+		.y = ty - (offset + (font_size*2))
+	}, 0.3f, 8, DARKGRAY);
+	DrawTriangle((Vector2){
+		.x = tx,
+		.y = ty - ((offset + (font_size*2)) - (font_size)*2) + 4
+	},(Vector2){
+		.x = tx + 3,
+		.y = ty - ((offset + (font_size*2)) - (font_size)*2)
+	},(Vector2){
+		.x = tx - 3,
+		.y = ty - ((offset + (font_size*2)) - (font_size)*2)
+	}, DARKGRAY);
+
+	DrawText(text, tx - ((textMargin + textSize + textMargin)/2) + font_size/2, ty - ((offset + 2 + (font_size*2)) - font_size*3.0f/4), font_size, WHITE);
+}
+
+void saveTooltip(char* text, float tx, float ty, int font_size, int offset, int draw) {
+	static char* t;
+	static float x;
+	static float y;
+	static int f;
+	static int off;
+	if (!draw) {
+		t = text;
+		x = tx;
+		y = ty;
+		f = font_size;
+		off = offset;
+	} else
+		drawTooltip(t, x, y, f, off);
+}
+
 void drawStructure(Data* data) {
 	SetTraceLogLevel(LOG_NONE);
+	SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+	
+	InitWindow(CANVAS_WIDTH, CANVAS_HEIGHT, "Analisis de Estructuras");
+	MaximizeWindow();
+	SetTargetFPS(60);
+
 
 	// getting origin and scale variables
 	ScaleParameters sp;
@@ -63,35 +124,32 @@ void drawStructure(Data* data) {
 	float reduction_x = -1.0f;
 	float reduction_y = -1.0f;
 
-	if (max_x - min_x != 0) {
-		reduction_x = 1.0f / (max_x - min_x);
-	}
+	int canvas_margin = (GetScreenHeight() + GetScreenWidth())/(2*8);
 
-	if (max_y - min_y != 0) {
-		reduction_y = 1.0f / (max_y - min_y);
-	}
+	reduction_x = 1.0f / (GetScreenWidth()/64 * (max_x - min_x)/24);
+	reduction_y = 1.0f / (GetScreenHeight()/64 * (max_y - min_y)/24);
 
-	int use_x = (max_y - min_y) * reduction_x * (CANVAS_WIDTH - 2 * CANVAS_MARGIN) < (CANVAS_HEIGHT - 2 * CANVAS_MARGIN);
+	int use_x = reduction_x * (GetScreenWidth() - 2 * canvas_margin) < (GetScreenHeight() - 2 * canvas_margin);
 	
-	sp.base_size = (use_x) ? CANVAS_WIDTH : CANVAS_HEIGHT;
-	sp.base_size -= 2 * CANVAS_MARGIN;
+	sp.base_size = (use_x) ? GetScreenWidth() : GetScreenHeight();
+	sp.base_size -= 2 * canvas_margin;
 	sp.reduction_factor = (use_x) ? reduction_x : reduction_y;
 
 	// drawing params
-	int lower_side = (CANVAS_HEIGHT < CANVAS_WIDTH) ? CANVAS_HEIGHT : CANVAS_WIDTH;
+	int lower_side = (GetScreenHeight() < GetScreenWidth()) ? GetScreenHeight() : GetScreenWidth();
 
-	float empiric_thightness = (lower_side - 2 * CANVAS_MARGIN) / (data->n * 5.0f);
-	float empiric_redius = (lower_side - 2 * CANVAS_MARGIN) / (data->n * 2.5f);
+	float empiric_thickness = (lower_side - 2 * canvas_margin) / (data->n * 5.0f);
+	float empiric_radius = (lower_side - 2 * canvas_margin) / (data->n * 2.5f);
 
-	empiric_thightness = (empiric_thightness > 10.0f) ? 10.0f : empiric_thightness;
-	empiric_thightness = (empiric_thightness < 3.0f) ? 3.0f : empiric_thightness;
+	empiric_thickness = (empiric_thickness > 10.0f) ? 10.0f : empiric_thickness;
+	empiric_thickness = (empiric_thickness < 3.0f) ? 3.0f : empiric_thickness;
 
-	empiric_redius = (empiric_redius > 20.0f) ? 20.0f : empiric_redius;
-	empiric_redius = (empiric_redius < 4.0f) ? 4.0f : empiric_redius;
+	empiric_radius = (empiric_radius > 20.0f) ? 20.0f : empiric_radius;
+	empiric_radius = (empiric_radius < 4.0f) ? 4.0f : empiric_radius;
 
 	if (debug.show_visual) {
-		printf(FDEBUG "debug: " FRESET "empiric_thigtness_factor:  %f\n", empiric_thightness);
-		printf(FDEBUG "debug: " FRESET "empiric_radius_factor:  %f\n", empiric_redius);
+		printf(FDEBUG "debug: " FRESET "empiric_thickness_factor:\t%f\n", empiric_thickness);
+		printf(FDEBUG "debug: " FRESET "empiric_radius_factor:\t\t%f\n", empiric_radius);
 	}
 
 	Color color_hover_background = HexToColor(0xEEEEEE11);
@@ -106,6 +164,7 @@ void drawStructure(Data* data) {
 	float compress_animation_speed = 0.8f;
 
 	char text_buffer[64];
+	int tooltip_font = 18;
 
 	// text params
 	int count_stressed_bars = 0;
@@ -124,13 +183,13 @@ void drawStructure(Data* data) {
 		}
 	}
 
-	InitWindow(CANVAS_WIDTH, CANVAS_HEIGHT, "Test Raylib");
-	SetTargetFPS(60);
 
 	while (!WindowShouldClose()) {
 		BeginDrawing();
 		ClearBackground(color_background);
-
+		
+		Vector2 mouse = GetMousePosition();
+		int saved_tooltip = 0;
 		// ip : interpolation factor
 		float stress_ip = sinf(GetTime() * stress_animation_speed);
 		if (stress_ip < 0) {
@@ -162,7 +221,20 @@ void drawStructure(Data* data) {
 			dest.x = transformX(sp, dest.x);
 			dest.y = transformY(sp, dest.y);
 
-			DrawLineEx((Vector2){origin.x, origin.y}, (Vector2){dest.x, dest.y}, empiric_thightness, color);
+			DrawLineEx((Vector2){origin.x, origin.y}, (Vector2){dest.x, dest.y}, empiric_thickness, color);
+
+			if (CheckCollisionPointLine(mouse, (Vector2){
+				.x = origin.x,
+				.y = origin.y
+			}, (Vector2){
+				.x = dest.x,
+				.y = dest.y
+			}, empiric_thickness)) {
+				snprintf(text_buffer, sizeof text_buffer, "%s%.3lf", (data->bars[i].force > 0 ? "+" : ""), data->bars[i].force);
+				saveTooltip(text_buffer, (origin.x + dest.x)/2, (origin.y + dest.y)/2, tooltip_font, empiric_thickness/2 + 8, 0);
+				saved_tooltip = 1;
+			}
+
 		}
 
 		// Draw nodes
@@ -172,7 +244,15 @@ void drawStructure(Data* data) {
 			float tx = transformX(sp, tnode.x);
 			float ty = transformY(sp, tnode.y);
 
-			DrawCircle(tx, ty, empiric_redius, color_node);
+			DrawCircle(tx, ty, empiric_radius, color_node);
+			if (CheckCollisionPointCircle(mouse, (Vector2){
+				.x = tx,
+				.y = ty
+			}, empiric_radius)) {
+				snprintf(text_buffer, sizeof text_buffer, "[%d]", i);
+				saveTooltip(text_buffer, tx, ty, tooltip_font, empiric_radius + 8, 0);
+				saved_tooltip = 1;
+			}
 		}
 
 		// Draw supports
@@ -184,19 +264,21 @@ void drawStructure(Data* data) {
 			float ty = transformY(sp, tnode.y);
 
 			Vector2 v1 = {tx, ty};
-			Vector2 v2 = {tx - 15.0f, ty + 20.0f};
-			Vector2 v3 = {tx + 15.0f, ty + 20.0f};
+			Vector2 v2 = {tx - empiric_radius, ty + empiric_radius * 4.0f/3};
+			Vector2 v3 = {tx + empiric_radius, ty + empiric_radius * 4.0f/3};
 
-			DrawTriangle(v1, v2, v3, WHITE);
+			DrawTriangle(v1, v2, v3, GRAY);
 
-			Vector2 base_pos = {tx, ty + 30.0f};
+			Vector2 base_pos = {tx, ty + empiric_radius*2 - 4};
 
 			if (tsupport.is_fixed) {
-				DrawCircle(base_pos.x, base_pos.y, 4.0f, WHITE);
-				DrawCircle(base_pos.x - 12.0f, base_pos.y, 4.0f, WHITE);
-				DrawCircle(base_pos.x + 12.0f, base_pos.y, 4.0f, WHITE);
+				DrawCircle(base_pos.x, base_pos.y, empiric_radius/4, GRAY);
+				DrawCircle(base_pos.x - empiric_radius*4/5, base_pos.y, empiric_radius/4, GRAY);
+				DrawCircle(base_pos.x + empiric_radius*4/5, base_pos.y, empiric_radius/4, GRAY);
 			}
 		}
+		if (saved_tooltip)
+		saveTooltip("", 0.0f, 0.0f, 0, 0, 1);
 
 		// Draw color legend
 		DrawRectangle(5.0f, 5.0f, 230.0f, 110.0f, color_hover_background);
@@ -223,12 +305,12 @@ void drawStructure(Data* data) {
 }
 
 float transformX(ScaleParameters sp, float x) {
-	float tx = (CANVAS_WIDTH / 2) + (x - sp.origin_x) * sp.reduction_factor * sp.base_size;
+	float tx = (GetScreenWidth() / 2) + (x - sp.origin_x) * sp.reduction_factor * sp.base_size;
 	return tx;
 }
 
 float transformY(ScaleParameters sp, float y) {
-	float ty = (CANVAS_HEIGHT / 2) - (y - sp.origin_y) * sp.reduction_factor * sp.base_size;
+	float ty = (GetScreenHeight() / 2) - (y - sp.origin_y) * sp.reduction_factor * sp.base_size;
 	return ty;
 }
 
@@ -249,6 +331,5 @@ Color Interpolate(Color color_1, Color color_2, float ip) {
 		color_1.g * ip + color_2.g * (1 - ip),
 		color_1.b * ip + color_2.b * (1 - ip),
 		color_1.a * ip + color_2.a * (1 - ip)};
-
 	return c;
 }

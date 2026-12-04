@@ -107,6 +107,6 @@ int outputFile(Data data, int isStable) {
     }
 
     fclose(fp);
-    printf(FSUCC "success: " FRESET "reporte '%s' generado exitosamente\n", filename);
+    printf(FSUCC "success: " FRESET "report '%s' created successfully\n", filename);
     return 1;
 }

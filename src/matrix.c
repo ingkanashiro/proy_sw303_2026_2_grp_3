@@ -185,6 +185,7 @@ int solveSystem(double* A, double** x, double* B, int n) {
   // validar n > 0
   // asumimos A cuadrado (confia)
   // mediante axioma de transitivdad, `determinant` tambien confia
+  // !! no tocar
   /*
     GraphNode rows[n];
     GraphNode cols[n];

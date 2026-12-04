@@ -29,10 +29,7 @@ int isBalanced(Weight* weights, int w, Support* supports, int s) {
     return -1;  // CU08
   double net_force[2] = {0.0, 0.0};
   for (int i = 0; i < w; i++) {
-    net_force[1] -=  // ?? posible bug pq @modeling esta implementandolo como si
-                     // fuera modulo en si es culpa de @modelo matematico por no
-                     // definir bien, pero creo q es culpa de @modulos por no 🧠
-        weights[i].force;  // asumimos que esa fuerza SIEMPRE sera negativa
+    net_force[1] -= weights[i].force;  // asumimos que esa fuerza SIEMPRE sera negativa
 
     // * correccion: asumi mal, fuerza siempre sera positiva, asi que restar
     // nomas
@@ -172,18 +169,18 @@ int evalSystem(Data* data) {
   }
 
   if (debug.show_matrices) {
-    printf(FDEBUG "debug:" FRESET " matriz A:\n");
+    printf(FDEBUG "debug:" FRESET " matrix A:\n");
     printMatrix(A, n, n);
-    printf(FDEBUG "debug:" FRESET " matriz B:\n");
+    printf(FDEBUG "debug:" FRESET " matrix B:\n");
     printMatrix(B, n, 1);
-    printf(FDEBUG "debug:" FRESET " orden de matriz A: %d\n", data->n);
+    printf(FDEBUG "debug:" FRESET " matrix A order: %d\n", data->n);
   }
   
   solveSystem(A, &x, B, n);
   // printf("wa");
 
   if (debug.show_matrices) {
-    printf(FDEBUG "debug:" FRESET " soluciones del sistema: ");
+    printf(FDEBUG "debug:" FRESET " system solutions: ");
     for (int i = 0; i < n; i++) {
       printf("\t%.2lf", x[i]);
     }  // por fin

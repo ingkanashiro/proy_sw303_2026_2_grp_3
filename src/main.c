@@ -133,7 +133,7 @@ if (argc >= 2) {
 	char** raw_data = (char**)malloc(2048 * 256 * sizeof(char));
 	fetchData(file, &raw_data);
 	
-	printf(FMSG "log: " FRESET "received data from input file.\n");
+	printf(FMSG "log: " FRESET "received data from input file\n");
 
 	// TEST FOR RAW DATA
 	if (debug.show_modelling) {
@@ -141,6 +141,7 @@ if (argc >= 2) {
 		for (int i = 0; raw_data[i] != NULL; i++) {
 			printf("\t%s", raw_data[i]);
 		}
+		printf("\n");
 	}
 
 	Data data = interpretData(raw_data);
@@ -161,21 +162,32 @@ if (argc >= 2) {
 	evalSystem(&data);
 
 	if (debug.show_physics) {
-		// this test looks weird, it may crash the program if used wrong lol
-
-		printf(FDEBUG "debug: " FRESET "fuerza de barra AB: %.2lf\n", data.bars[0].force);
-		printf(FDEBUG "debug: " FRESET "fuerza de barra AC: %.2lf\n", data.bars[1].force);
-		printf(FDEBUG "debug: " FRESET "fuerza de barra BC: %.2lf\n", data.bars[2].force);
-		printf(FDEBUG "debug: " FRESET "fuerza de barra BD: %.2lf\n", data.bars[3].force);
-		printf(FDEBUG "debug: " FRESET "fuerza de barra CD: %.2lf\n", data.bars[4].force);
-		printf(FDEBUG "debug: " FRESET "fuerza de barra CE: %.2lf\n", data.bars[5].force);
-		printf(FDEBUG "debug: " FRESET "fuerza de barra DE: %.2lf\n", data.bars[6].force);
-		printf(FDEBUG "debug: " FRESET "fuerza de reaccion x 1: %.2lf\n", data.supports[0].reaction_x);
-		printf(FDEBUG "debug: " FRESET "fuerza de reaccion y 1: %.2lf\n", data.supports[0].reaction_y);
-		printf(FDEBUG "debug: " FRESET "fuerza de reaccion x 2: %.2lf\n", data.supports[1].reaction_x);
-		printf(FDEBUG "debug: " FRESET "fuerza de reaccion y 2: %.2lf\n", data.supports[1].reaction_y);
-		printf(FDEBUG "debug: " FRESET "soporte 1 fijo?: %d\n", data.supports[0].is_fixed);
-		printf(FDEBUG "debug: " FRESET "soporte 2 fijo?: %d\n", data.supports[1].is_fixed);
+		Node* node_pointer_to_index[data.n];
+		for (int i = 0; i < data.n; i++) {
+			node_pointer_to_index[i] = &(data.nodes[i]);
+		}
+		for (int i = 0; i < data.b; i++) {
+			int origIdx = -1;
+			int destIdx = -1;
+			for (int j = 0; j < data.n; j++) {
+				if (data.bars[i].origin == node_pointer_to_index[j])
+					origIdx = j;
+				if (data.bars[i].dest == node_pointer_to_index[j])
+					destIdx = j;
+			}
+			printf(FDEBUG "debug: " FRESET "force on bar [%d-%d]:\t%.3lf\n", origIdx, destIdx, data.bars[i].force);
+		}
+		for (int i = 0; i < data.s; i++) {
+			int targetIdx = -1;
+			for (int j = 0; j < data.n; j++) {
+				if (data.supports[i].target == node_pointer_to_index[j])
+					targetIdx = j;
+			}
+			printf(FDEBUG "debug: " FRESET "reaction force X on support on node %d:\t%.2lf\n", targetIdx, data.supports[i].reaction_x);
+			printf(FDEBUG "debug: " FRESET "reaction force Y on support on node %d:\t%.2lf\n", targetIdx, data.supports[i].reaction_y);
+			printf(FDEBUG "debug: " FRESET "support fixed on node %d:\t\t%s\n", targetIdx, data.supports[i].is_fixed ? "yes" : "no");
+		}
+		
 	}
 
 	if (data.n < 1 || data.b < 1 || data.s < 1) {
@@ -188,14 +200,16 @@ if (argc >= 2) {
 			FERROR "error:" FRESET " cannot know the state of system. amount of weights or supports might be incorrect.\n");
 		return ERROR_UNPROCESSABLE;
 	}
-	printf(FMSG "log: " FRESET "checked system balance.\n");
+	printf(FMSG "log: " FRESET "checking system balance..\n");
 
 	if (balanced) {
-		printf(FMSG "log: " FRESET "the system is balanced, we proceed with rendering\n");
-		outputFile(data,balanced);
+		printf(FMSG "log: " FRESET "the system is balanced\n");
+		printf(FMSG "log: " FRESET "rendering system\n");
+		outputFile(data, balanced);
 		drawStructure(&data);
 	} else {
-		printf(FWARN "warning:" FRESET " system is not balanced. system will now halt.\n");
+		printf(FWARN "warning:" FRESET " system is not balanced\n");
+		printf(FWARN "warning:" FRESET " system is halting\n");
 		outputFile(data,balanced);
 		return ERROR_UNPROCESSABLE;
 	}
