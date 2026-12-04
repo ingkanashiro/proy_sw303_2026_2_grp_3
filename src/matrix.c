@@ -83,9 +83,16 @@ double determinant(double* A, int n) {
         last_prog = det_prog;
         printf("\r  [");
         for (int progress = 0; progress < 20; progress++) {
-          printf((progress <= percent / 5) ? (FSUCC "=" FRESET) : (FRESET "-"));
+          printf(
+            (progress <= percent / 5) 
+            ? ((progress == (int)percent / 5)
+              ? (FSUCC ">" FRESET)
+              : (FSUCC "=" FRESET)
+            ) 
+            : (FRESET "-")
+          );
         }
-        printf(FRESET "] %.1f%%\033[K", percent);
+        printf(FRESET "] %.1f%%", percent);
         fflush(stdout);
       }
       if (depth == 0) printf("\n");
@@ -144,8 +151,14 @@ double determinant(double* A, int n) {
             last_prog = det_prog;
             printf("\r  [");
             for (int progress = 0; progress < 20; progress++) {
-              printf((progress <= percent / 5) ? (FSUCC "=" FRESET)
-                                               : (FRESET "-"));
+              printf(
+                (progress <= percent / 5) 
+                ? ((progress <= percent / 5)
+                  ? (FSUCC ">" FRESET)
+                  : (FSUCC ">" FRESET)
+                ) 
+                : (FRESET "-")
+              );
             }
             printf(FRESET "] %.1f%%\033[K", percent);
             fflush(stdout);
@@ -159,7 +172,7 @@ double determinant(double* A, int n) {
   if (depth == 0) {
     printf("\r  [");
     for (int progress = 0; progress < 20; progress++) {
-      printf(FSUCC "=" FRESET);
+      printf(FSUCC ">" FRESET);
     }
     printf(FRESET "] 100.0%%\033[K\n");
     fflush(stdout);
@@ -306,7 +319,14 @@ int solveSystem(double* A, double** x, double* B, int n) {
 
         printf("\r  [");
         for (int progress = 0; progress < 20; progress++) {
-          printf((progress <= percent / 5) ? (FSUCC "=" FRESET) : (FRESET "-"));
+          printf(
+            (progress <= percent / 5) 
+            ? ((progress == (int)percent / 5)
+              ? (FSUCC ">" FRESET)
+              : (FSUCC "=" FRESET)
+            ) 
+            : (FRESET "-")
+          );
         }
         printf(FRESET "] %.1f%%\033[K", percent);
 
