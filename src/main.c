@@ -57,7 +57,7 @@ if (argc >= 2) {
 
 		int flag = (strlen(argv[2]) == 1)
 					? argv[2][0] - '0'
-					: 10 * (argv[2][1] - '0') + argv[2][0];
+					: 10 * (argv[2][0] - '0') + (argv[2][1] - '0');
 
 		if (flag < 0 || flag > 15) {
 			printf(FERROR "error: " FRESET "unexpected debugging flag value.\n");
