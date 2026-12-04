@@ -32,9 +32,9 @@ int outputFile(Data data, int isStable) {
             estado = "nula";
             force = 0.0;
         } else if (force > 0) {
-            estado = "tracción";
+            estado = "traccion";
         } else {
-            estado = "compresión";
+            estado = "compresion";
         }
 
         char barra_id[16];
@@ -53,11 +53,11 @@ int outputFile(Data data, int isStable) {
                data.supports[i].reaction_y);
     }
 
-    printf("\n" FYELLOW "VEREDICTO:" FRESET "\n");
+    printf("\n" FYELLOW "VEREDICTO" FRESET "\n");
     if (isStable) {
-        printf(FSUCC "-> El sistema es estable." FRESET "\n\n");
+        printf(FSUCC "-> el sistema es estable" FRESET "\n\n");
     } else {
-        printf(FERROR "-> El sistema no es estable." FRESET "\n\n");
+        printf(FERROR "-> el sistema no es estable" FRESET "\n\n");
     }
 
     fprintf(fp, "REPORT \n");
@@ -107,6 +107,6 @@ int outputFile(Data data, int isStable) {
     }
 
     fclose(fp);
-    printf(FSUCC "success: " FRESET "reporte '%s' generado exitosamente.\n", filename);
+    printf(FSUCC "success: " FRESET "reporte '%s' generado exitosamente\n", filename);
     return 1;
 }
