@@ -4,6 +4,8 @@ este proyecto esta en su version 1.0.0, listo para produccion
 
 sirve para analizar estructuras en 2D usando nodos, barras, cargas y soportes
 
+no se ha usado IA para programar este proyecto, todo se ha hecho a mano con bastante bastante esfuerzo entre 4 personas
+
 ---
 
 ## compilacion
