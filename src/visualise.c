@@ -267,14 +267,46 @@ void drawStructure(Data* data) {
 			Vector2 v2 = {tx - empiric_radius, ty + empiric_radius * 4.0f/3};
 			Vector2 v3 = {tx + empiric_radius, ty + empiric_radius * 4.0f/3};
 
-			DrawTriangle(v1, v2, v3, GRAY);
-
-			Vector2 base_pos = {tx, ty + empiric_radius*2 - 4};
-
 			if (tsupport.is_fixed) {
+				DrawTriangle(v1, v2, v3, GRAY);
+				Vector2 base_pos = {tx, ty + empiric_radius*2 - 4};
 				DrawCircle(base_pos.x, base_pos.y, empiric_radius/4, GRAY);
 				DrawCircle(base_pos.x - empiric_radius*4/5, base_pos.y, empiric_radius/4, GRAY);
 				DrawCircle(base_pos.x + empiric_radius*4/5, base_pos.y, empiric_radius/4, GRAY);
+			} else {
+				v1 = (Vector2){tx, ty};
+				v2 = (Vector2){tx - empiric_radius, ty + empiric_radius * 6.0f/3};
+				v3 = (Vector2){tx + empiric_radius, ty + empiric_radius * 6.0f/3};
+				DrawTriangle(v1, v2, v3, GRAY);
+
+			}
+		}
+
+		// draw weights
+		for (int i = 0; i < data->w; i++) {
+			Weight tweight = data->weights[i];
+			Node tnode = *(tweight.origin);
+
+			float tx = transformX(sp, tnode.x);
+			float ty = transformY(sp, tnode.y);
+
+			float head_h = empiric_radius * 8.0f/3;
+			float shaft_h = empiric_radius * 5.0f;
+
+			Vector2 v1 = {tx, ty - empiric_radius};
+			Vector2 v2 = {tx + empiric_radius * 2.0f, v1.y - head_h};
+			Vector2 v3 = {tx - empiric_radius * 2.0f, v1.y - head_h};
+
+			Vector2 shaft_top = {tx, v1.y - head_h - shaft_h};
+			Vector2 shaft_bot = {tx, v1.y - head_h * 0.8f};
+
+			DrawLineEx(shaft_top, shaft_bot, empiric_thickness * 2.0f, RED);
+			DrawTriangle(v1, v2, v3, RED);
+
+			if (CheckCollisionPointLine(mouse, shaft_top, v1, empiric_thickness * 2.0f)) {
+				snprintf(text_buffer, sizeof text_buffer, "-%.3lf", tweight.force);
+				saveTooltip(text_buffer, tx, (shaft_top.y + v1.y)/2, tooltip_font, empiric_radius + 8, 0);
+				saved_tooltip = 1;
 			}
 		}
 		if (saved_tooltip)
