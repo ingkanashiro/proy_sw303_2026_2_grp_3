@@ -317,7 +317,7 @@ int solveSystem(double* A, double** x, double* B, int n) {
       current_step++;
       if (current_step % 50 == 0 || current_step == total_steps) {
         double percent = (double)current_step / total_steps * 100.0;
-
+        printf("\x1b[?25l"); // hides cursor
         printf("\r  [");
         for (int progress = 0; progress < 20; progress++) {
           printf(
@@ -348,6 +348,7 @@ int solveSystem(double* A, double** x, double* B, int n) {
   if (total_steps == 0) {
     // printf("\r" FRESET "│" FPROG "000000000000000000" FRESET "│ 100%%");
     printf("\r" FRESET "[" FSUCC "=" FRESET "] 100%%");
+    printf("\x1b[?25h\n"); // shows cursor again
   }
   printf("\n");
 
