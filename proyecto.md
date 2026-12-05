@@ -68,3 +68,6 @@ permitido:
 - math.h
 - string.h
 - raylib.h
+
+
+trello board: https://trello.com/b/qlmm2zgw/proyecto-lp1-analisis-de-esfuerzos
