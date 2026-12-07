@@ -44,7 +44,7 @@ static void removeCache(Data data) {
   char path[256];
   getCPath(data, path, sizeof(path));
   remove(path);
-}
+} // idk where to place this, we need to add a header containing the time it was written that gets checked every time main is ran
 
 // en main:
 // esta informacion esta en cache?
