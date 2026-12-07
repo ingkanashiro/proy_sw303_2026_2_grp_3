@@ -11,7 +11,7 @@
 // !! ME COSTO UN DIA ENTERO DEMOSTRAR DULMAGE MENDELSOHN
 // !! SI HAY BUGS HAY QUE VERLOS AHORITA, PORQUE EN UNA SEMANA SE ME VA OLVIDAR
 // COMO HICE TODO ESTO
-// ?? HORAS GASTADAS: 21 HORAS
+// ?? HORAS GASTADAS: 29 HORAS
 
 /*
 typedef struct GraphNode {
@@ -42,7 +42,7 @@ void printMatrix(double* A, int n, int m) {
   }
 }
 
-double determinant(double* A, int n) {
+static double determinant(double* A, int n) {
   static int z = 0;
   static int depth = 0;
   static double det_prog = 0.0;

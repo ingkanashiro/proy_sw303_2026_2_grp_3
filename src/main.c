@@ -3,10 +3,10 @@
 
 #include "../include/analysis.h"
 #include "../include/input.h"
-#include "../include/matrix.h"
 #include "../include/modelling.h"
 #include "../include/visualise.h"
 #include "../include/output.h"
+#include "../include/cache.h"
 
 #define ERROR_SYNTAX 400
 #define ERROR_FORBIDDEN 403
@@ -31,90 +31,89 @@ flags debug = {0};
 int main(int argc, char** argv) {
 	SetTraceLogLevel(LOG_NONE);
 
-FILE* file;
-char path[64] = "samples/input.txt";
-if (argc >= 2) {
-	if (argc == 2) {
-		if (argv[1][0] == '-' && argv[1][1] == 'g') {
+	FILE* file;
+	char path[64] = "samples/input.txt";
+	if (argc >= 2) {
+		if (argc == 2) {
+			if (argv[1][0] == '-' && argv[1][1] == 'g') {
+				debug = (flags){1, 1, 1, 1};
+			}
+			else {
+				strcpy(path, argv[1]);  // !! wtf se raya con char pointer
+			}
+		}
+
+		if (argc == 3) {
+			strcpy(path, argv[1]);
+
+		if (argv[2][0] == '-' && argv[2][1] == 'g') {
 			debug = (flags){1, 1, 1, 1};
-		}
-		else {
-			strcpy(path, argv[1]);  // !! wtf se raya con char pointer
-		}
-	}
+		} else {
+			if (strlen(argv[2]) > 2) {
+				printf(FERROR "error: " FRESET "unexpected debugging flag value.\n");
+				return 1;
+			}
 
-	if (argc == 3) {
-		strcpy(path, argv[1]);
+			int flag = (strlen(argv[2]) == 1)
+						? argv[2][0] - '0'
+						: 10 * (argv[2][0] - '0') + (argv[2][1] - '0');
 
-	if (argv[2][0] == '-' && argv[2][1] == 'g') {
-		debug = (flags){1, 1, 1, 1};
-	}
-	else {
-		if (strlen(argv[2]) > 2) {
-			printf(FERROR "error: " FRESET "unexpected debugging flag value.\n");
-			return 1;
+			if (flag < 0 || flag > 15) {
+				printf(FERROR "error: " FRESET "unexpected debugging flag value.\n");
+				return 1;
+			}
+
+			switch (flag) {
+			case 0:
+				debug = (flags){0, 0, 0, 0};
+				break;
+			case 1:
+				debug = (flags){0, 0, 0, 1};
+				break;
+			case 2:
+				debug = (flags){0, 0, 1, 0};
+				break;
+			case 3:
+				debug = (flags){0, 0, 1, 1};
+				break;
+			case 4:
+				debug = (flags){0, 1, 0, 0};
+				break;
+			case 5:
+				debug = (flags){0, 1, 0, 1};
+				break;
+			case 6:
+				debug = (flags){0, 1, 1, 0};
+				break;
+			case 7:
+				debug = (flags){0, 1, 1, 1};
+				break;
+			case 8:
+				debug = (flags){1, 0, 0, 0};
+				break;
+			case 9:
+				debug = (flags){1, 0, 0, 1};
+				break;
+			case 10:
+				debug = (flags){1, 0, 1, 0};
+				break;
+			case 11:
+				debug = (flags){1, 0, 1, 1};
+				break;
+			case 12:
+				debug = (flags){1, 1, 0, 0};
+				break;
+			case 13:
+				debug = (flags){1, 1, 0, 1};
+				break;
+			case 14:
+				debug = (flags){1, 1, 1, 0};
+				break;
+			case 15:
+				debug = (flags){1, 1, 1, 1};
+				break;
+			}
 		}
-
-		int flag = (strlen(argv[2]) == 1)
-					? argv[2][0] - '0'
-					: 10 * (argv[2][0] - '0') + (argv[2][1] - '0');
-
-		if (flag < 0 || flag > 15) {
-			printf(FERROR "error: " FRESET "unexpected debugging flag value.\n");
-			return 1;
-		}
-
-		switch (flag) {
-		case 0:
-			debug = (flags){0, 0, 0, 0};
-			break;
-		case 1:
-			debug = (flags){0, 0, 0, 1};
-			break;
-		case 2:
-			debug = (flags){0, 0, 1, 0};
-			break;
-		case 3:
-			debug = (flags){0, 0, 1, 1};
-			break;
-		case 4:
-			debug = (flags){0, 1, 0, 0};
-			break;
-		case 5:
-			debug = (flags){0, 1, 0, 1};
-			break;
-		case 6:
-			debug = (flags){0, 1, 1, 0};
-			break;
-		case 7:
-			debug = (flags){0, 1, 1, 1};
-			break;
-		case 8:
-			debug = (flags){1, 0, 0, 0};
-			break;
-		case 9:
-			debug = (flags){1, 0, 0, 1};
-			break;
-		case 10:
-			debug = (flags){1, 0, 1, 0};
-			break;
-		case 11:
-			debug = (flags){1, 0, 1, 1};
-			break;
-		case 12:
-			debug = (flags){1, 1, 0, 0};
-			break;
-		case 13:
-			debug = (flags){1, 1, 0, 1};
-			break;
-		case 14:
-			debug = (flags){1, 1, 1, 0};
-			break;
-		case 15:
-			debug = (flags){1, 1, 1, 1};
-			break;
-		}
-	}
 	}
 
 	if (argc > 3) {
@@ -155,11 +154,20 @@ if (argc >= 2) {
 	
 		printf(FDEBUG "debug: " FRESET "nodes retrieved:\n");
 		for (int i = 0; i < 5; i++) {
-			printf("\tnode %d: (%f, %f)\n", i, data.nodes[i].x, data.nodes[i].x);
+			printf("\tnode %d: (%f, %f)\n", i, data.nodes[i].x, data.nodes[i].y);
 		}
 	}	
 
-	evalSystem(&data);
+	if (isCached(data)) {
+		printf(FMSG "log: " FRESET "loaded cached solution for %s\n", path);
+		loadCache(data);
+	} else {
+		evalSystem(&data);
+		char cache_path[32];
+		getCPath(data, cache_path, sizeof(cache_path));
+    printf(FMSG "log: " FRESET "caching %s into %s\n", path, cache_path);
+		saveCache(data);
+	}
 
 	if (debug.show_physics) {
 		Node* node_pointer_to_index[data.n];

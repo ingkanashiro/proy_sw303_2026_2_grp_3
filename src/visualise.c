@@ -8,20 +8,25 @@
 #define CANVAS_HEIGHT 720
 
 typedef struct {
-	float min_x;
-	float min_y;
+	float screen_cx;
+	float screen_cy;
 	float origin_x;
 	float origin_y;
-	float reduction_factor;
-	int base_size;
+	float scale;
+	float zoom;
+	float pan_x;
+	float pan_y;
 } ScaleParameters;
 
-float transformX(ScaleParameters sp, float x);
-float transformY(ScaleParameters sp, float y);
-Color HexToColor(long long hex);
-Color Interpolate(Color color_1, Color color_2, float ip);
+static float transformX(ScaleParameters sp, float x);
+static float transformY(ScaleParameters sp, float y);
+static Color HexToColor(long long hex);
+static Color Interpolate(Color color_1, Color color_2, float ip);
+static void updateScale(ScaleParameters* sp, Data* data, float min_x,
+	float max_x, float min_y, float max_y,
+	float* emp_thick, float* emp_rad);
 
-void drawTooltip(char* text, float tx, float ty, int font_size, int offset) {
+static void drawTooltip(char* text, float tx, float ty, int font_size, int offset) {
 	int textSize = MeasureText(text, font_size);
 	int textMargin = font_size/2;
 	DrawRectangleRounded((Rectangle){
@@ -61,7 +66,7 @@ void drawTooltip(char* text, float tx, float ty, int font_size, int offset) {
 	DrawText(text, tx - ((textMargin + textSize + textMargin)/2) + font_size/2, ty - ((offset + 2 + (font_size*2)) - font_size*3.0f/4), font_size, WHITE);
 }
 
-void saveTooltip(char* text, float tx, float ty, int font_size, int offset, int draw) {
+static void saveTooltip(char* text, float tx, float ty, int font_size, int offset, int draw) {
 	static char* t;
 	static float x;
 	static float y;
@@ -79,12 +84,11 @@ void saveTooltip(char* text, float tx, float ty, int font_size, int offset, int 
 
 void drawStructure(Data* data) {
 	SetTraceLogLevel(LOG_NONE);
-	SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+	SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT); // msaa_4x renderiza todo con anti aliasing al parecer
 	
 	InitWindow(CANVAS_WIDTH, CANVAS_HEIGHT, "Analisis de Estructuras");
 	MaximizeWindow();
 	SetTargetFPS(60);
-
 
 	// getting origin and scale variables
 	ScaleParameters sp;
@@ -115,25 +119,13 @@ void drawStructure(Data* data) {
 		}
 	}
 
-	sp.min_x = min_x;
-	sp.min_y = min_y;
-
 	sp.origin_x = (max_x + min_x) / 2.0f;
 	sp.origin_y = (max_y + min_y) / 2.0f;
-
-	float reduction_x = -1.0f;
-	float reduction_y = -1.0f;
+	sp.zoom = 1.0f;
+	sp.pan_x = 0.0f;
+	sp.pan_y = 0.0f;
 
 	int canvas_margin = (GetScreenHeight() + GetScreenWidth())/(2*8);
-
-	reduction_x = 1.0f / (GetScreenWidth()/64 * (max_x - min_x)/24);
-	reduction_y = 1.0f / (GetScreenHeight()/64 * (max_y - min_y)/24);
-
-	int use_x = reduction_x * (GetScreenWidth() - 2 * canvas_margin) < (GetScreenHeight() - 2 * canvas_margin);
-	
-	sp.base_size = (use_x) ? GetScreenWidth() : GetScreenHeight();
-	sp.base_size -= 2 * canvas_margin;
-	sp.reduction_factor = (use_x) ? reduction_x : reduction_y;
 
 	// drawing params
 	int lower_side = (GetScreenHeight() < GetScreenWidth()) ? GetScreenHeight() : GetScreenWidth();
@@ -146,6 +138,8 @@ void drawStructure(Data* data) {
 
 	empiric_radius = (empiric_radius > 20.0f) ? 20.0f : empiric_radius;
 	empiric_radius = (empiric_radius < 4.0f) ? 4.0f : empiric_radius;
+
+	updateScale(&sp, data, min_x, max_x, min_y, max_y, &empiric_thickness, &empiric_radius);
 
 	if (debug.show_visual) {
 		printf(FDEBUG "debug: " FRESET "empiric_thickness_factor:\t%f\n", empiric_thickness);
@@ -185,11 +179,41 @@ void drawStructure(Data* data) {
 
 
 	while (!WindowShouldClose()) {
+		updateScale(&sp, data, min_x, max_x, min_y, max_y, &empiric_thickness, &empiric_radius);
 		BeginDrawing();
 		ClearBackground(color_background);
 		
 		Vector2 mouse = GetMousePosition();
 		int saved_tooltip = 0;
+
+		if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
+			Vector2 d = GetMouseDelta(); // como q no puedo usar ∆ como nombre de variable
+			sp.pan_x += d.x;
+			sp.pan_y += d.y;
+		}
+
+		float wheel = GetMouseWheelMove();
+		if (wheel != 0.0f) {
+			Vector2 m = GetMousePosition();
+			float base_cx = sp.screen_cx - sp.pan_x;
+			float base_cy = sp.screen_cy - sp.pan_y;
+			float old_zoom = sp.zoom;
+
+			sp.zoom *= (wheel > 0.0f) ? 1.12f : (1.0f / 1.12f);
+			if (sp.zoom < 0.2f) sp.zoom = 0.2f;
+			if (sp.zoom > 25.0f) sp.zoom = 25.0f;
+
+			sp.pan_x = (m.x - base_cx) - (m.x - base_cx - sp.pan_x) * sp.zoom / old_zoom;
+			sp.pan_y = (m.y - base_cy) - (m.y - base_cy - sp.pan_y) * sp.zoom / old_zoom;
+			
+		}
+		
+		if (IsKeyPressed(KEY_R)) {
+			sp.zoom = 1.0f;
+			sp.pan_x = 0.0f;
+			sp.pan_y = 0.0f;
+		}
+
 		// ip : interpolation factor
 		float stress_ip = sinf(GetTime() * stress_animation_speed);
 		if (stress_ip < 0) {
@@ -336,17 +360,15 @@ void drawStructure(Data* data) {
 	CloseWindow();
 }
 
-float transformX(ScaleParameters sp, float x) {
-	float tx = (GetScreenWidth() / 2) + (x - sp.origin_x) * sp.reduction_factor * sp.base_size;
-	return tx;
+static float transformX(ScaleParameters sp, float x) {
+	return sp.screen_cx + (x - sp.origin_x) * sp.scale;
 }
 
-float transformY(ScaleParameters sp, float y) {
-	float ty = (GetScreenHeight() / 2) - (y - sp.origin_y) * sp.reduction_factor * sp.base_size;
-	return ty;
+static float transformY(ScaleParameters sp, float y) {
+	return sp.screen_cy - (y - sp.origin_y) * sp.scale;
 }
 
-Color HexToColor(long long hex) {
+static Color HexToColor(long long hex) {
 	int chanels[4];
 
 	for (int i = 0; i < 4; i++) {
@@ -357,11 +379,58 @@ Color HexToColor(long long hex) {
 	return (Color){chanels[0], chanels[1], chanels[2], chanels[3]};
 }
 
-Color Interpolate(Color color_1, Color color_2, float ip) {
+static Color Interpolate(Color color_1, Color color_2, float ip) {
 	Color c = (Color){
 		color_1.r * ip + color_2.r * (1 - ip),
 		color_1.g * ip + color_2.g * (1 - ip),
 		color_1.b * ip + color_2.b * (1 - ip),
 		color_1.a * ip + color_2.a * (1 - ip)};
 	return c;
+}
+
+static void updateScale(ScaleParameters *sp, Data *data, float min_x, float max_x, float min_y, float max_y, float *emp_thick, float *emp_rad) { // llamar solo dsps de crear la ventana
+	int sw = GetScreenWidth();
+	int sh = GetScreenHeight();
+	int lower = (sh < sw) ? sh : sw;
+
+	float t = (lower * 0.84f) / (data->n * 5.0f);
+	float r = (lower * 0.84f) / (data->n * 2.5f);
+	if (t > 10.0f) t = 10.0f;
+	if (t < 3.0f) t = 3.0f;
+	if (r > 20.0f) r = 20.0f;
+	if (r < 4.0f) r = 4.0f;
+	*emp_thick = t;
+	*emp_rad = r;
+
+	float ml = fmaxf(sw * 0.06f, r * 2.5f);
+	float mr = fmaxf(sw * 0.06f, r * 2.5f);
+	float mb = fmaxf(sh * 0.06f, r * 3.0f);
+	float mt = fmaxf(sh * 0.08f, (data->w > 0) ? r * 9.5f : r * 2.5f);
+
+	if (mt + mb > sh * 0.65f) {
+		float k = (sh * 0.65f) / (mt + mb);
+		mt *= k;
+		mb *= k;
+	}
+
+	float avail_w = fmaxf(1.0f, sw - ml - mr);
+	float avail_h = fmaxf(1.0f, sh - mt - mb);
+
+	float base_cx = ml + avail_w * 0.5f;
+	float base_cy = mt + avail_h * 0.5f;
+
+	float span_x = max_x - min_x;
+	float span_y = max_y - min_y;
+	float base_scale = 1.0f;
+
+	if (span_x >= 1e-5 || span_y >= 1e-5) {
+		float sx = (span_x > 1e-5) ? (avail_w / span_x) : 1e9;
+		float sy = (span_y > 1e-5) ? (avail_h / span_y) : 1e9;
+		base_scale = fminf(sx, sy);
+	}
+	sp->origin_x = (max_x + min_x) * 0.5f;
+	sp->origin_y = (max_y + min_y) * 0.5f;
+	sp->screen_cx = base_cx + sp->pan_x;
+	sp->screen_cy = base_cy + sp->pan_y;
+	sp->scale = base_scale * sp->zoom;
 }

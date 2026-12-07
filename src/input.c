@@ -6,7 +6,6 @@ int getFile(FILE** dest, char* target) {
 }
 
 int fetchData(FILE* file, char*** data) {
-
     char buffer[256];
 
     int lines = 0;

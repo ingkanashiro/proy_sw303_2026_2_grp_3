@@ -5,7 +5,7 @@
 
 #define EPSILON 1e-6
 
-double cosBetween(Node A, Node B) {
+static double cosBetween(Node A, Node B) {
   double dx = B.x - A.x;
   double dy = B.y - A.y;
   double L = sqrt(dx * dx + dy * dy);
@@ -14,7 +14,8 @@ double cosBetween(Node A, Node B) {
   }
   return dx / L;
 }
-double sinBetween(Node A, Node B) {
+
+static double sinBetween(Node A, Node B) {
   double dx = B.x - A.x;
   double dy = B.y - A.y;
   double L = sqrt(dx * dx + dy * dy);
