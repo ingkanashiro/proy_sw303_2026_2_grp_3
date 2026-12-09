@@ -18,6 +18,8 @@ typedef struct GraphNode {
   struct GraphNode** connections;
 } GraphNode;
 
+/*
+
 static int dfs(int u, GraphNode* rows, int* vis, int* mc) {
   for (int k = 0; rows[u].connections[k] != NULL; k++) {
     int v = rows[u].connections[k]->index;
@@ -65,6 +67,7 @@ static void tj(int u, GraphNode* g, int* idx, int* low, int* on, int* stk,
     (*nb)++;
   }
 }
+*/
 
 void printMatrix(double* A, int n, int m) {
   for (int i = 0; i < n; i++) {
@@ -143,60 +146,134 @@ double determinant(double* A, int n) {
 }
 
 int solveSystem(double* A, double** x, double* B, int n) {
+  if (n <= 0) return 0;
   // validar n > 0
   // asumimos A cuadrado (confia)
   // mediante axioma de transitivdad, `determinant` tambien confia
   // !! no tocar
-  GraphNode rows[n];
-  GraphNode cols[n];
-  int c[n];
+  GraphNode* rows = calloc(n, sizeof(GraphNode));
+  GraphNode* cols = calloc(n, sizeof(GraphNode));
+  GraphNode* super = calloc(n, sizeof(GraphNode));
+  int* mc = malloc(n*sizeof(int));
+  int* mr = malloc(n*sizeof(int));
+  int* vis = calloc(n, sizeof(int));
+  int* q = malloc(n*sizeof(int));
+  int* from_u = malloc(n*sizeof(int));
+  int* prev_u = malloc(n*sizeof(int));
+
+  if (!rows || !cols || !super | !mc || !mr || !vis || !q || !from_u || !prev_u) {
+    free(rows); free(cols); free(super); free(mc); free(mr); free(vis); free(q); free(from_u); free(prev_u);
+    return 0;
+  } 
 
   for (int i = 0; i < n; i++) {
     rows[i].index = i;
-    rows[i].connections = malloc((n + 1) * sizeof(GraphNode*));
     cols[i].index = i;
-    cols[i].connections = malloc((n + 1) * sizeof(GraphNode*));
-    c[i] = 0;
-  }
+    mc[i] = -1;
+    mr[i] = -1;
 
-  for (int i = 0; i < n; i++) {
+    int deg = 0;
+
+    for (int j = 0; j < n; j++) {
+      if (fabs(A[(size_t)i * n + j]) > EPSILON) deg++;
+    }
+    rows[i].connections = malloc((size_t)(deg + 1) * sizeof(GraphNode*));
+    if (!rows[i].connections) {
+      for (int t = 0; t < i; t++) free(rows[t].connections);
+      free(rows); free(cols); free(super); free(mc); free(mr); free(vis); free(q); free(from_u); free(prev_u);
+      return 0;
+    }
     int k = 0;
     for (int j = 0; j < n; j++) {
       if (fabs(A[i * n + j]) > EPSILON) {
         rows[i].connections[k++] = &cols[j];
-        cols[j].connections[c[j]++] = &rows[i];
+        // cols[j].connections[c[j]++] = &rows[i];
       }
     }
     rows[i].connections[k] = NULL;
-    //
+    // cols[i].connections = malloc((n + 1) * sizeof(GraphNode*));
   }
 
-  for (int j = 0; j < n; j++) cols[j].connections[c[j]] = NULL;
+  // for (int i = 0; i < n; i++) {
+    
+    //
+  // }
 
-  int mc[n];
-  for (int i = 0; i < n; i++) mc[i] = -1;
+  // for (int j = 0; j < n; j++) cols[j].connections[c[j]] = NULL;
+
+  // for (int i = 0; i < n; i++) mc[i] = -1;
   // mc[i] = 0;
   int matched = 0;
   for (int u = 0; u < n; u++) {
-    int vis[n];
-    for (int i = 0; i < n; i++) vis[i] = 0;  // XD
-    if (dfs(u, rows, vis, mc)) matched++;
+    for (int i = 0; rows[u].connections[i] != NULL; i++) {
+      int v = rows[u].connections[i]->index;
+      if (mc[v] < 0) {
+        mc[v] = u;
+        mr[u] = v;
+        matched++;
+        break;
+      }
+    } 
+    // if (dfs(u, rows, vis, mc)) matched++;
   }
+
+  for (int root = 0; root < n; root++) {
+    if (mr[root] >= 0) continue;
+    int qh = 0; int qt = 0;
+    int mark = root + 1;
+    q[qt++] = root;
+    prev_u[root] = -1;
+    int found_v = -1;
+
+    while (qh < qt && found_v < 0) {
+      int u = q[qh++];
+      for (int k = 0; rows[u].connections[k] != NULL; k++) {
+        int v = rows[u].connections[k]->index;
+        if (vis[v] == mark) continue;
+        vis[v] = mark;
+        from_u[v] = u;
+        if (mc[v] < 0) {
+          found_v = v;
+          break;
+        }
+        int nu = mc[v];
+        prev_u[nu] = u;
+        q[qt++] = nu;
+      }
+    }
+
+    if (found_v >= 0) {
+      matched++;
+      int v = found_v;
+      int u = from_u[v];
+      while (u >= 0) {
+        int next_v = mr[u];
+        mc[v] = u;
+        mr[u] = v;
+        v = next_v;
+        u = prev_u[u];
+      }
+    }
+  }
+
+  free(mr); free(vis); free(q); free(from_u); free(prev_u);
 
   if (matched < n) {
     for (int i = 0; i < n; i++) {
       free(rows[i].connections);
-      free(cols[i].connections);
+      // free(cols[i].connections);
     }
+    free(rows); free(cols); free(super); free(mc);
     return 0;
   }
 
-  GraphNode super[n];
 
   for (int j = 0; j < n; j++) {
     super[j].index = j;
-    super[j].connections = malloc((n + 1) * sizeof(GraphNode*));
     int r = mc[j];
+    int deg = 0;
+    for (int k = 0; rows[r].connections[k] != NULL; k++) if (rows[r].connections[k]->index != j) deg++;
+    super[j].connections = malloc((deg + 1) * sizeof(GraphNode*));
     int s = 0;
     for (int k = 0; rows[r].connections[k] != NULL; k++) {
       int v = rows[r].connections[k]->index;
@@ -207,17 +284,80 @@ int solveSystem(double* A, double** x, double* B, int n) {
     super[j].connections[s] = NULL;
   }
 
-  int idx[n], low[n], on[n], stk[n], ord[n], bs[n], bl[n];
+  for (int i = 0; i < n; i ++) free(rows[i].connections);
+  free(rows);
+  free(cols);
+  
+  // voy implementar tarjan de manera directa nomas
+
+  int* idx = malloc(n * sizeof(int));
+  int* low = malloc(n * sizeof(int));
+  int* on = calloc(n, sizeof(int));
+  int* stk = malloc(n * sizeof(int));
+  int* ord = malloc(n * sizeof(int));
+  int* bs = malloc(n * sizeof(int));
+  int* bl = malloc(n * sizeof(int));
+  int* fu = malloc(n * sizeof(int));
+  int* fk = malloc(n * sizeof(int));
+
   int sp = 0, tm = 0, oi = 0, nb = 0;
   for (int i = 0; i < n; i++) {
     idx[i] = -1;
-    on[i] = 0;
+    // on[i] = 0;
   }
 
-  for (int i = 0; i < n; i++) {
-    if (idx[i] < 0) {
-      tj(i, super, idx, low, on, stk, &sp, &tm, ord, &oi, bs, bl, &nb);
-    } // tengo fe q si funciona
+  // for (int i = 0; i < n; i++) {
+  //   if (idx[i] < 0) {
+  //     tj(i, super, idx, low, on, stk, &sp, &tm, ord, &oi, bs, bl, &nb);
+  //   } // tengo fe q si funciona
+  // }
+
+  for (int start = 0; start < n; start++) {
+    if (idx[start] >= 0) continue;
+    int fsp = 0;
+    idx[start] = low[start] = tm++;
+    stk[sp++] = start;
+    on[start] = 1;
+    fu[fsp] = start;
+    fk[fsp] = 0;
+    fsp++;
+
+    while (fsp > 0) {
+      int u = fu[fsp - 1];
+      GraphNode* edge = super[u].connections[fk[fsp - 1]];
+      if (edge != NULL) {
+        fk[fsp - 1]++;
+        int v = edge->index;
+        if (idx[v] < 0) {
+          idx[v] = low[v] = tm++;
+          stk[sp++] = v;
+          on[v] = 1;
+          fu[fsp] = v;
+          fk[fsp] = 0;
+          fsp++;
+        } else if (on[v]) {
+          if (idx[v] < low[u]) low[u] = idx[v];
+        }
+      } else {
+        fsp--;
+        if (low[u] == idx[u]) {
+          bs[nb] = oi;
+          int cnt = 0;
+          for (;;) {
+            int w = stk[--sp];
+            on[w] = 0;
+            ord[oi++] = w;
+            cnt++;
+            if (w == u) break; // wuwuwu
+          }
+          bl[nb++] = cnt;
+        }
+        if(fsp > 0) {
+          int p = fu[fsp - 1];
+          if (low[u] < low[p]) low[p] = low[u];
+        }
+      }
+    }
   }
 
 
@@ -229,10 +369,12 @@ int solveSystem(double* A, double** x, double* B, int n) {
   // FUCK
   // }
   for (int i = 0; i < n; i++) {
-    free(rows[i].connections);
-    free(cols[i].connections);
+    // free(rows[i].connections);
+    // free(cols[i].connections);
     free(super[i].connections);
   };
+  free(super);
+  free(idx); free(low); free(on); free(stk); free(fu); free(fk);
   
   if (debug.show_matrices) {
     printf(FDEBUG "debug:" FRESET " DM blocks (%d):", nb);
@@ -289,6 +431,13 @@ int solveSystem(double* A, double** x, double* B, int n) {
     rhs = malloc((size_t)s * sizeof(double));
     bx = malloc((size_t)s * sizeof(double));
 
+    if (!M || !rhs || !bx) {
+      free(M); free(rhs); free(bx); free(sol); free(done);
+      free(ord); free(bs); free(bl); free(mc);
+      printf("\x1b[?25h\n");
+      return 0;
+    }
+
     for (int r = 0; r < s; r++) {
       int row = mc[ord[st + r]];
       rhs[r] = B[row];
@@ -303,7 +452,11 @@ int solveSystem(double* A, double** x, double* B, int n) {
         free(bx);
         free(sol);
         free(done);
-        // printf("\x1b[?25h\n"); // shows cursor
+        free(ord);
+        free(bs);
+        free(bl);
+        free(mc);
+        printf("\x1b[?25h\n"); // shows cursor
         return 0;
       }
       sol[ord[st]] = rhs[0] / M[0]; // !! nunca cambiar xd
@@ -353,6 +506,10 @@ int solveSystem(double* A, double** x, double* B, int n) {
         free(bx);
         free(sol);
         free(done);
+        free(ord);
+        free(bs);
+        free(bl);
+        free(mc);
         printf("\x1b[?25h\n"); // shows cursor
         return 0;
       }  // CU04
@@ -364,7 +521,7 @@ int solveSystem(double* A, double** x, double* B, int n) {
       // printf("[matrix] wa\n");
       if (maxIdx != last) {
         // printf("[matrix] wa\n");
-        for (int m = 0; m < s; m++) {
+        for (int m = k; m < s; m++) { // creo que si o si m tiene que comenzar en k
           double tmp = M[last * s + m];
           M[last * s + m] = M[maxIdx * s + m];
           M[maxIdx * s + m] = tmp;
@@ -444,5 +601,9 @@ int solveSystem(double* A, double** x, double* B, int n) {
 
   free(sol); // creo que directamente puedo hacer *x = sol;
   free(done);
+  free(ord);
+  free(bs);
+  free(bl);
+  free(mc);
   return 1;
 }

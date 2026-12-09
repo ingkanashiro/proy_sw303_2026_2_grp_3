@@ -64,8 +64,7 @@ int evalSystem(Data* data) {
   // analyseIsostatic requiere la cantidad de nodos, barras y reacciones
   // reacciones se obtiene de sumar 2 * apoyos fijos + apoyos moviles
   int reacciones = 0;
-  int s = data->s;
-  while (s--) reacciones += 1 + data->supports[data->s - s - 1].is_fixed;
+  for (int i = 0; i < data->s; i++) reacciones += data->supports[i].is_fixed ? 1 : 2; // porsiacaso lo pase a for
 
   if (analyseIsostatic(data->n, data->b, reacciones))
     return 0;  // caso de uso creo
@@ -76,6 +75,13 @@ int evalSystem(Data* data) {
   double* x = malloc(n * sizeof(double));
   double* B = calloc(n, sizeof(double));
 
+  if (A == NULL || x == NULL || B == NULL) {
+    printf(FERROR "error:" FRESET " matrix allocation went wrong\n");
+    free(A);
+    free(x);
+    free(B);
+    return 0;
+  }
   // tenemos que tener un ID (nodo nodo) de las barras, para colocar los cosenos
   // y senos adecuados en cada indice de la barra las cargas van a final de la
   // matriz B con esto formamos la matriz A y B, n para matrix.c sera 2n para
@@ -83,21 +89,34 @@ int evalSystem(Data* data) {
 
   // hacer arreglo de punteros de las barras, y usar eso como indices
 
-  Bar** idxBars = calloc(data->b, sizeof(Bar*));
-  Support** idxSupports = calloc(data->s, sizeof(Support*));
-  Weight** idxWeights = calloc(data->w, sizeof(Weight*));
-
   for (int k = 0; k < data->b; k++) {
-    idxBars[k] = &(data->bars[k]);
+    int o = (int)(data->bars[k].origin - data->nodes);
+    int d = (int)(data->bars[k].dest - data->nodes);
+    double c = cosBetween(data->nodes[o], data->nodes[d]);
+    double sv = sinBetween(data->nodes[o], data->nodes[d]);
+
+    A[(size_t)(2*o) * n + k] += c;
+    A[(size_t)(2*o+1) * n + k] += sv;
+    A[(size_t)(2*d) * n + k] -= c;
+    A[(size_t)(2*d+1) * n + k] -= sv;
   }
+  int r = data->b;  // offset pq reacciones va dsps de barras
   for (int k = 0; k < data->s; k++) {
-    idxSupports[k] = &(data->supports[k]);
-  }
-  for (int k = 0; k < data->w; k++) {
-    idxWeights[k] = &(data->weights[k]);
+    int t = (int)(data->supports[k].target - data->nodes);
+    if (data->supports[k].is_fixed) {
+      A[(size_t)(2*t+1)*n + r++] = 1.0;
+    } else {
+      A[(size_t)(2*t)*n + r++] = 1.0;
+      A[(size_t)(2*t+1)*n + r++] = 1.0;
+    }
   }
 
-  int r = data->b;  // offset pq reacciones va dsps de barras
+  for (int k = 0; k < data->w; k++) {
+    int o = (int)(data->weights[k].origin - data->nodes);
+    B[2*o+1] += data->weights[k].force;
+  }
+
+  /*
   for (int i = 0; i < n; i++) {
     // printf("wa.%d\n", i);
 
@@ -166,6 +185,7 @@ int evalSystem(Data* data) {
     }
     i++;
   }
+    */
 
   if (debug.show_matrices) {
     printf(FDEBUG "debug:" FRESET " matrix A:\n");
@@ -175,8 +195,14 @@ int evalSystem(Data* data) {
     printf(FDEBUG "debug:" FRESET " matrix A order: %d\n", data->n);
   }
   
-  solveSystem(A, &x, B, n);
+  int ok = solveSystem(A, &x, B, n);
   // printf("wa");
+
+  if (!ok) {
+    printf(FWARN "warning:" FRESET " system was not solved\n");
+    free(x);
+    return 0;
+  }
 
   if (debug.show_matrices) {
     printf(FDEBUG "debug:" FRESET " system solutions: ");
@@ -193,16 +219,16 @@ int evalSystem(Data* data) {
   // siempre seran no negativas ya que estan apuntando hacia arriba reemplazar
   // las fuerzas en cada dato en data
   for (int i = 0; i < data->b; i++) {
-    idxBars[i]->force = x[i];
+    data->bars[i].force = x[i];
   }
   r = 0;
   for (int i = 0; i < data->s; i++) {
-    if (idxSupports[i]->is_fixed) {
-      idxSupports[i]->reaction_y = x[(r++) + data->b];
-      idxSupports[i]->reaction_x = x[(r++) + data->b];
+    if (!data->supports[i].is_fixed) {
+      data->supports[i].reaction_y = x[(r++) + data->b];
+      data->supports[i].reaction_x = x[(r++) + data->b];
     } else {
-      idxSupports[i]->reaction_x = 0.0;
-      idxSupports[i]->reaction_y = x[(r++) + data->b];
+      data->supports[i].reaction_x = 0.0;
+      data->supports[i].reaction_y = x[(r++) + data->b];
     }
   }
   free(x);

@@ -154,7 +154,7 @@ int main(int argc, char** argv) {
 		printf(FDEBUG "debug: " FRESET "supports read: %d\n", data.s);
 	
 		printf(FDEBUG "debug: " FRESET "nodes retrieved:\n");
-		for (int i = 0; i < 5; i++) {
+		for (int i = 0; i < 5 && i < data.n; i++) {
 			printf("\tnode %d: (%f, %f)\n", i, data.nodes[i].x, data.nodes[i].y);
 		}
 	}	
@@ -164,13 +164,16 @@ int main(int argc, char** argv) {
 		loadCache(data);
 	} else {
 		clock_t start = clock();
-		evalSystem(&data);
-		clock_t end = clock();
-		char cache_path[32];
-		getCPath(data, cache_path, sizeof(cache_path));
-		printf(FMSG "log: " FRESET "system solved in %.3lf seconds\n", (double)(end-start)/CLOCKS_PER_SEC);
-    printf(FMSG "log: " FRESET "caching %s into %s\n", path, cache_path);
-		saveCache(data);
+		if (evalSystem(&data)) {
+			clock_t end = clock();
+			char cache_path[32];
+			getCPath(data, cache_path, sizeof(cache_path));
+			printf(FMSG "log: " FRESET "system solved in %.3lf seconds\n", (double)(end-start)/CLOCKS_PER_SEC);
+			printf(FMSG "log: " FRESET "caching %s into %s\n", path, cache_path);
+			saveCache(data);
+		} else {
+			printf(FWARN "warning: " FRESET "system was not solved");
+		}
 	}
 
 	if (debug.show_physics) {
@@ -212,17 +215,18 @@ int main(int argc, char** argv) {
 			FERROR "error:" FRESET " cannot know the state of system. amount of weights or supports might be incorrect.\n");
 		return ERROR_UNPROCESSABLE;
 	}
-	printf(FMSG "log: " FRESET "checking system balance..\n");
+	printf(FMSG "log:" FRESET " checking system balance..\n");
 
 	if (balanced) {
-		printf(FMSG "log: " FRESET "the system is balanced\n");
-		printf(FMSG "log: " FRESET "rendering system\n");
+		printf(FMSG "log:" FRESET " system is balanced\n");
+		printf(FMSG "log:" FRESET " rendering system\n");
 		outputFile(data, balanced);
 		drawStructure(&data);
 	} else {
 		printf(FWARN "warning:" FRESET " system is not balanced\n");
-		printf(FWARN "warning:" FRESET " system is halting\n");
+		printf(FWARN "warning:" FRESET " rendering system anyway\n");
 		outputFile(data,balanced);
+		drawStructure(&data);
 		return ERROR_UNPROCESSABLE;
 	}
 

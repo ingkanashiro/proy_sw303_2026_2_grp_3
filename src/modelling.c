@@ -6,10 +6,10 @@
 #define R_SUPPORTS 3
 #define R_NOTDEF -1
 
-#define MAX_NODES 256
-#define MAX_BARS 512
-#define MAX_WEIGHTS 128
-#define MAX_SUPPORTS 128
+#define MAX_NODES 16384*4
+#define MAX_BARS 16384*4
+#define MAX_WEIGHTS 2048
+#define MAX_SUPPORTS 2048
 
 Data interpretData(char** data) {
 
@@ -195,7 +195,7 @@ int getSupport(char *data, Support *dest, Node *nodes, int n) {
     
     Support support = {
         .target = nodes + target,
-        .is_fixed = (postsymbol[0] == '*') ? 0 : 1,
+        .is_fixed = (postsymbol[0] == '*') ? 1 : 0,
     };
 
     *dest = support;

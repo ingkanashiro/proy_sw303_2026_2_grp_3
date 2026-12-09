@@ -352,13 +352,14 @@ static void updateScale(ScaleParameters *sp, Data *data, float min_x, float max_
 
 	float t = getThickness(lower, data->n, sp->zoom);
 	float r = getRadius(lower, data->n, sp->zoom);
+	float r_base = getRadius(lower, data->n, 1.0f);
 	*thickness = t;
 	*radius = r;
 
-	float ml = fmaxf(sw * 0.06f, r * 2.5f);
-	float mr = fmaxf(sw * 0.06f, r * 2.5f);
-	float mb = fmaxf(sh * 0.06f, r * 3.0f);
-	float mt = fmaxf(sh * 0.08f, (data->w > 0) ? r * 9.5f : r * 2.5f);
+	float ml = fmaxf(sw * 0.06f, r_base * 2.5f);
+	float mr = fmaxf(sw * 0.06f, r_base * 2.5f);
+	float mb = fmaxf(sh * 0.06f, r_base * 3.0f);
+	float mt = fmaxf(sh * 0.08f, (data->w > 0) ? r_base * 9.5f : r_base * 2.5f);
 
 	if (mt + mb > sh * 0.65f) {
 		float k = (sh * 0.65f) / (mt + mb);
