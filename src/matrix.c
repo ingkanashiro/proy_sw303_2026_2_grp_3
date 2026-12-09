@@ -162,7 +162,7 @@ int solveSystem(double* A, double** x, double* B, int n) {
   for (int i = 0; i < n; i++) {
     int k = 0;
     for (int j = 0; j < n; j++) {
-      if (fabs(A[i * n + j]) > 1e-9) {
+      if (fabs(A[i * n + j]) > EPSILON) {
         rows[i].connections[k++] = &cols[j];
         cols[j].connections[c[j]++] = &rows[i];
       }
@@ -279,7 +279,8 @@ int solveSystem(double* A, double** x, double* B, int n) {
   double* rhs;
   double* bx;
   int s, st;
-  
+  printf("\x1b[?25l"); // hides cursor
+  long long step_tick = (total_steps >= 100) ? (total_steps/100) : 1;
   for (int b = 0; b < nb; b++) {
     s = bl[b];
     st = bs[b];
@@ -296,35 +297,32 @@ int solveSystem(double* A, double** x, double* B, int n) {
     }
 
     if (s == 1) {
-      if (fabs(M[0]) < 1e-12) {
+      if (fabs(M[0]) < EPSILON) {
         free(M);
         free(rhs);
         free(bx);
         free(sol);
         free(done);
-        printf("\x1b[?25h\n");
+        // printf("\x1b[?25h\n"); // shows cursor
         return 0;
       }
       sol[ord[st]] = rhs[0] / M[0]; // !! nunca cambiar xd
       done[ord[st]] = 1;
 
       current_step++;
-      if (current_step % 50 == 0 || current_step == total_steps) {
+      if (current_step % step_tick == 0 || current_step == total_steps) {
         double percent = (double)current_step / total_steps * 100.0;
-        printf("\x1b[?25l"); // hides cursor
-        printf("\r  [");
-        for (int progress = 0; progress < 20; progress++) {
-          printf(
-            (progress <= percent / 5) 
-            ? ((progress == (int)percent / 5)
-              ? (FSUCC ">" FRESET)
-              : (FSUCC "=" FRESET)
-            ) 
-            : (FRESET "-")
-          );
-        }
-        printf(FRESET "] %.1f%%\033[K", percent);
+        char bar[256];
+        int pos = 0;
+        int head = (int)(percent / 5.0);
 
+        for (int progress = 0; progress < 20; progress++) {
+          if (progress < head) bar[pos++] = '=';
+          else if (progress == head) bar[pos++] = '>';
+          else bar[pos++] = '-';
+        }
+        bar[pos] = '\0';
+        printf("\r  [" FSUCC "%.*s" FRESET "%s] %.1f%%\033[K", (head < 20 ? head + 1 : 20), bar, (head < 19 ? bar + head + 1 : ""), percent);
         // printf("\r" FMSG "progress:" FRESET " %.1f%% (%lld/%lld)\033[K",
         // percent, current_step, total_steps);
         fflush(stdout);
@@ -349,14 +347,15 @@ int solveSystem(double* A, double** x, double* B, int n) {
       }
 
       // printf("[matrix] wa\n");
-      if (max < 1e-12){
+      if (max < EPSILON) {
         free(M);
         free(rhs);
         free(bx);
         free(sol);
         free(done);
-        printf("\x1b[?25h\n");
-        return 0;}  // CU04
+        printf("\x1b[?25h\n"); // shows cursor
+        return 0;
+      }  // CU04
       // reemplazara determinant, igual ya lo hacia, es lo mejor que se puede hacer la vrd
       // nunca te olvidare determinant..
 
@@ -385,22 +384,19 @@ int solveSystem(double* A, double** x, double* B, int n) {
           rhs[l] -= factor * rhs[last];
         }
         current_step++;
-        if (current_step % 50 == 0 || current_step == total_steps) {
+        if (current_step % step_tick == 0 || current_step == total_steps) {
           double percent = (double)current_step / total_steps * 100.0;
-          printf("\x1b[?25l"); // hides cursor
-          printf("\r  [");
+          char bar[256];
+          int pos = 0;
+          int head = (int)(percent / 5.0);
+  
           for (int progress = 0; progress < 20; progress++) {
-            printf(
-              (progress <= percent / 5) 
-              ? ((progress == (int)percent / 5)
-                ? (FSUCC ">" FRESET)
-                : (FSUCC "=" FRESET)
-              ) 
-              : (FRESET "-")
-            );
+            if (progress < head) bar[pos++] = '=';
+            else if (progress == head) bar[pos++] = '>';
+            else bar[pos++] = '-';
           }
-          printf(FRESET "] %.1f%%\033[K", percent);
-
+          bar[pos] = '\0';
+          printf("\r  [" FSUCC "%.*s" FRESET "%s] %.1f%%\033[K", (head < 20 ? head + 1 : 20), bar, (head < 19 ? bar + head + 1 : ""), percent);
           // printf("\r" FMSG "progress:" FRESET " %.1f%% (%lld/%lld)\033[K",
           // percent, current_step, total_steps);
           fflush(stdout);
@@ -440,9 +436,11 @@ int solveSystem(double* A, double** x, double* B, int n) {
   }
   printf(FRESET "] 100.0%%\033[K");
   // printf("%d\n", n);
-  printf("\x1b[?25h\n");
+  printf("\x1b[?25h\n"); // shows cursor
   fflush(stdout);
-  for (int i =0; i < n; i++) (*x)[i] = sol[i];
+  for (int i =0; i < n; i++) {
+    (*x)[i] = (fabs(sol[i]) < EPSILON ? 0.0 : sol[i]);
+  }
 
   free(sol); // creo que directamente puedo hacer *x = sol;
   free(done);

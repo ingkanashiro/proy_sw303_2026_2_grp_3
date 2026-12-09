@@ -3,13 +3,11 @@
 #include <math.h>
 #include <stdio.h>
 
-#define EPSILON 1e-6
-
 static double cosBetween(Node A, Node B) {
   double dx = B.x - A.x;
   double dy = B.y - A.y;
   double L = sqrt(dx * dx + dy * dy);
-  if (L < 1e-9) {
+  if (L < EPSILON) {
     return 0.0;
   }
   return dx / L;

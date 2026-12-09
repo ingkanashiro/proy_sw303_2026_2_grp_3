@@ -31,8 +31,8 @@ static void updateScale(ScaleParameters* sp, Data* data, float min_x,
 static void drawTooltip(char* text, float tx, float ty, int font_size, int offset);
 static void saveTooltip(char* text, float tx, float ty, int font_size, int offset, int draw);
 
-static float getThickness(int lower_side, int n);
-static float getRadius(int lower_side, int n);
+static float getThickness(int lower_side, int n, float zoom);
+static float getRadius(int lower_side, int n, float zoom);
 
 void drawStructure(Data* data) {
 
@@ -108,9 +108,9 @@ void drawStructure(Data* data) {
 	for (int i = 0; i < data->b; i++) {
 		float force = data->bars[i].force;
 
-		if (force > 1e-6) {
+		if (force > EPSILON) {
 			count_stressed_bars++;
-		} else if (-force > 1e-6) {
+		} else if (-force > EPSILON) {
 			count_compressed_bars++;
 		} else {
 			count_null_bars++;
@@ -168,9 +168,9 @@ void drawStructure(Data* data) {
 
 			Color color = color_null_force;
 
-			if (force > 1e-6) {
+			if (force > EPSILON) {
 				color = Interpolate(color_bar_stressed, color_base_bar, stress_ip);
-			} else if (-force > 1e-6) {
+			} else if (-force > EPSILON) {
 				color = Interpolate(color_bar_compressed, color_base_bar, compress_ip);
 			}
 
@@ -208,7 +208,8 @@ void drawStructure(Data* data) {
 
 
 				// printf("%f %f\n", origin.x + tooltipVector.x, origin.y + tooltipVector.y);
-				snprintf(text_buffer, sizeof text_buffer, "%s%.3lf", (data->bars[i].force > 0 ? "+" : ""), data->bars[i].force);
+				snprintf(text_buffer, sizeof text_buffer, "%s%.3lf", (data->bars[i].force > EPSILON ? "+" : ""), data->bars[i].force);
+				// if (data->bars[i].force <= EPSILON) printf("%.12lf\n", data->bars[i].force);
 				saveTooltip(text_buffer, (origin.x + tooltipVector.x), (origin.y + tooltipVector.y), tooltip_font, thickness/2 + 8, 0);
 				saved_tooltip = 1;
 			}
@@ -349,8 +350,8 @@ static void updateScale(ScaleParameters *sp, Data *data, float min_x, float max_
 	int sh = GetScreenHeight();
 	int lower = (sh < sw) ? sh : sw;
 
-	float t = getThickness(lower, data->n);
-	float r = getRadius(lower, data->n);
+	float t = getThickness(lower, data->n, sp->zoom);
+	float r = getRadius(lower, data->n, sp->zoom);
 	*thickness = t;
 	*radius = r;
 
@@ -451,22 +452,25 @@ static void saveTooltip(char* text, float tx, float ty, int font_size, int offse
 		
 }
 
-static float getThickness(int lower_side, int n) {
+static float getThickness(int lower_side, int n, float zoom) {
 	float thickness = (float) lower_side / (n * 5.0f);
 
 	// empiric bounds
 	thickness = (thickness > 10.0f) ? 10.0f : thickness;
 	thickness = (thickness < 3.0f) ? 3.0f : thickness;
-
+	thickness *= zoom;
+	if (thickness < 1.5f) thickness = 1.5f;
 	return thickness;
 }
 
-static float getRadius(int lower_side, int n) {
+static float getRadius(int lower_side, int n, float zoom) {
 	float radius = (float) lower_side / (n * 2.5f);
 
 	// empiric bounds
 	radius = (radius > 20.0f) ? 20.0f : radius;
 	radius = (radius < 4.0f) ? 4.0f : radius;
 
+	radius *= zoom;
+	if (radius < 2.0f) radius = 2.0f;
 	return radius;
 }

@@ -1,5 +1,6 @@
 #include <raylib.h>
 #include <string.h>
+#include <time.h>
 
 #include "../include/analysis.h"
 #include "../include/input.h"
@@ -162,9 +163,12 @@ int main(int argc, char** argv) {
 		printf(FMSG "log: " FRESET "loaded cached solution for %s\n", path);
 		loadCache(data);
 	} else {
+		clock_t start = clock();
 		evalSystem(&data);
+		clock_t end = clock();
 		char cache_path[32];
 		getCPath(data, cache_path, sizeof(cache_path));
+		printf(FMSG "log: " FRESET "system solved in %.3lf seconds\n", (double)(end-start)/CLOCKS_PER_SEC);
     printf(FMSG "log: " FRESET "caching %s into %s\n", path, cache_path);
 		saveCache(data);
 	}
