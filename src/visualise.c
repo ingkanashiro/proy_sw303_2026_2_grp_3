@@ -159,7 +159,7 @@ void drawStructure(Data* data) {
 		float compress_animation_speed = 3.0f;
 
 		float stress_ip = 0.5 * sinf(GetTime() * stress_animation_speed) + 0.5;
-		float compress_ip = 0.5 * cosf(GetTime() * compress_animation_speed) + 0.5;
+		float compress_ip = 0.5 * sinf(GetTime() * compress_animation_speed + PI) + 0.5;
 
 		for (int i = 0; i < data->b; i++) {
 			Node origin = *(data->bars[i].origin);
