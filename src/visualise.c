@@ -196,8 +196,27 @@ void drawStructure(Data* data) {
 				.x = dest.x,
 				.y = dest.y
 			}, thickness)) {
+
+				Vector2 barVector = (Vector2){
+					.x = dest.x - origin.x,
+					.y = dest.y - origin.y
+				};
+
+				Vector2 mouseVector = (Vector2) {
+					.x = mouse.x - origin.x,
+					.y = mouse.y - origin.y
+				};
+
+				float lambda = (barVector.x * mouseVector.x + barVector.y * mouseVector.y) / (barVector.x*barVector.x + barVector.y*barVector.y);
+				Vector2 tooltipVector = (Vector2) {
+					.x = barVector.x * lambda,
+					.y = barVector.y * lambda
+				};
+
+
+				printf("%f %f\n", origin.x + tooltipVector.x, origin.y + tooltipVector.y);
 				snprintf(text_buffer, sizeof text_buffer, "%s%.3lf", (data->bars[i].force > 0 ? "+" : ""), data->bars[i].force);
-				saveTooltip(text_buffer, (origin.x + dest.x)/2, (origin.y + dest.y)/2, tooltip_font, thickness/2 + 8, 0);
+				saveTooltip(text_buffer, (origin.x + tooltipVector.x), (origin.y + tooltipVector.y), tooltip_font, thickness/2 + 8, 0);
 				saved_tooltip = 1;
 			}
 
