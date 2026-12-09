@@ -162,7 +162,7 @@ int solveSystem(double* A, double** x, double* B, int n) {
   for (int i = 0; i < n; i++) {
     int k = 0;
     for (int j = 0; j < n; j++) {
-      if (fabs(A[i * n + j]) > 1e-9) {
+      if (fabs(A[i * n + j]) > EPSILON) {
         rows[i].connections[k++] = &cols[j];
         cols[j].connections[c[j]++] = &rows[i];
       }
@@ -296,7 +296,7 @@ int solveSystem(double* A, double** x, double* B, int n) {
     }
 
     if (s == 1) {
-      if (fabs(M[0]) < 1e-12) {
+      if (fabs(M[0]) < EPSILON) {
         free(M);
         free(rhs);
         free(bx);
@@ -349,7 +349,7 @@ int solveSystem(double* A, double** x, double* B, int n) {
       }
 
       // printf("[matrix] wa\n");
-      if (max < 1e-12){
+      if (max < EPSILON){
         free(M);
         free(rhs);
         free(bx);
@@ -442,7 +442,9 @@ int solveSystem(double* A, double** x, double* B, int n) {
   // printf("%d\n", n);
   printf("\x1b[?25h\n");
   fflush(stdout);
-  for (int i =0; i < n; i++) (*x)[i] = sol[i];
+  for (int i =0; i < n; i++) {
+    (*x)[i] = (fabs(sol[i]) < EPSILON ? 0.0 : sol[i]);
+  }
 
   free(sol); // creo que directamente puedo hacer *x = sol;
   free(done);

@@ -5,8 +5,6 @@
 
 #include "../include/types.h"
 
-#define EPSILON 1e-4
-
 int outputFile(Data data, int isStable) {
     const char* filename = "report.csv";
     FILE* fp = fopen(filename, "w");
@@ -39,7 +37,7 @@ int outputFile(Data data, int isStable) {
         char barra_id[16];
         snprintf(barra_id, sizeof(barra_id), "%d:%d", origin_id, dest_id);
 
-        printf("%-10s %-15.3lf %-15s\n", barra_id, force, estado);
+        printf("%-10s %-15lf %-15s\n", barra_id, force, estado);
     }
 
     printf("\n%-10s %-20s\n", "APOYO", "REACCION (kN) (x, y)");

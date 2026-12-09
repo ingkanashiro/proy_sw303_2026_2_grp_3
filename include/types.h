@@ -17,6 +17,8 @@
 #define FDEBUG  "\x1b[1;36m"
 #define FPROG   "\x1b[1;32;42m"
 
+#define EPSILON 1e-9
+
 typedef struct {
   unsigned int show_visual    : 1;
   unsigned int show_modelling : 1;

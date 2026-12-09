@@ -184,7 +184,7 @@ b:        ? barras
     28 60
     29 61
 w:        ? cargas
-    20 50
+    51 50
 s:        ? apoyos
     0
     30 *
