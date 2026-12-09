@@ -12,6 +12,6 @@ if not exist "lib\win\libraylib.a" (
 if not exist "bin" mkdir "bin"
 if not exist "cache" mkdir "cache"
 
-gcc "src/*.c" -I"include" -I"lib" -I"src" -L"lib/win" -lraylib -lgdi32 -lwinmm -static -Wall -Wextra -pedantic -o "bin/main.exe"
+gcc "src/*.c" -I"include" -I"lib" -I"src" -L"lib/win" -lraylib -lgdi32 -lwinmm -static -Wall -Wextra -pedantic -O3 -o "bin/main.exe"
 
 :: correr asi nomas, usualmente ./build.bat
