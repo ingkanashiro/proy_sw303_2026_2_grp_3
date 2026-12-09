@@ -207,7 +207,7 @@ void drawStructure(Data* data) {
 				};
 
 
-				printf("%f %f\n", origin.x + tooltipVector.x, origin.y + tooltipVector.y);
+				// printf("%f %f\n", origin.x + tooltipVector.x, origin.y + tooltipVector.y);
 				snprintf(text_buffer, sizeof text_buffer, "%s%.3lf", (data->bars[i].force > 0 ? "+" : ""), data->bars[i].force);
 				saveTooltip(text_buffer, (origin.x + tooltipVector.x), (origin.y + tooltipVector.y), tooltip_font, thickness/2 + 8, 0);
 				saved_tooltip = 1;
