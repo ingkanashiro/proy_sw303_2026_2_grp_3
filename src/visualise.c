@@ -20,69 +20,22 @@ typedef struct {
 
 static float transformX(ScaleParameters sp, float x);
 static float transformY(ScaleParameters sp, float y);
+
 static Color HexToColor(long long hex);
 static Color Interpolate(Color color_1, Color color_2, float ip);
+
 static void updateScale(ScaleParameters* sp, Data* data, float min_x,
 	float max_x, float min_y, float max_y,
-	float* emp_thick, float* emp_rad);
+	float* thickness, float* radius);
 
-static void drawTooltip(char* text, float tx, float ty, int font_size, int offset) {
-	int textSize = MeasureText(text, font_size);
-	int textMargin = font_size/2;
-	DrawRectangleRounded((Rectangle){
-		.height = (font_size)*2 + 2,
-		.width = textMargin + (textSize) + textMargin + 2,
-		.x = tx - (textMargin + (textSize) + textMargin)/2 - 1,
-		.y = ty - (offset + (font_size*2)) - 1
-	}, 0.3f, 8, WHITE);
-	DrawTriangle((Vector2){
-		.x = tx,
-		.y = ty - ((offset + (font_size*2)) - (font_size)*2) + 5
-	},(Vector2){
-		.x = tx + 4,
-		.y = ty - ((offset + (font_size*2)) - (font_size)*2)
-	},(Vector2){
-		.x = tx - 4,
-		.y = ty - ((offset + (font_size*2)) - (font_size)*2)
-	}, WHITE);
+static void drawTooltip(char* text, float tx, float ty, int font_size, int offset);
+static void saveTooltip(char* text, float tx, float ty, int font_size, int offset, int draw);
 
-	DrawRectangleRounded((Rectangle){
-		.height = (font_size)*2,
-		.width = textMargin + (textSize) + textMargin,
-		.x = tx - (textMargin + (textSize) + textMargin)/2,
-		.y = ty - (offset + (font_size*2))
-	}, 0.3f, 8, DARKGRAY);
-	DrawTriangle((Vector2){
-		.x = tx,
-		.y = ty - ((offset + (font_size*2)) - (font_size)*2) + 4
-	},(Vector2){
-		.x = tx + 3,
-		.y = ty - ((offset + (font_size*2)) - (font_size)*2)
-	},(Vector2){
-		.x = tx - 3,
-		.y = ty - ((offset + (font_size*2)) - (font_size)*2)
-	}, DARKGRAY);
-
-	DrawText(text, tx - ((textMargin + textSize + textMargin)/2) + font_size/2, ty - ((offset + 2 + (font_size*2)) - font_size*3.0f/4), font_size, WHITE);
-}
-
-static void saveTooltip(char* text, float tx, float ty, int font_size, int offset, int draw) {
-	static char* t;
-	static float x;
-	static float y;
-	static int f;
-	static int off;
-	if (!draw) {
-		t = text;
-		x = tx;
-		y = ty;
-		f = font_size;
-		off = offset;
-	} else
-		drawTooltip(t, x, y, f, off);
-}
+static float getThickness(int lower_side, int n);
+static float getRadius(int lower_side, int n);
 
 void drawStructure(Data* data) {
+
 	SetTraceLogLevel(LOG_NONE);
 	SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT); // msaa_4x renderiza todo con anti aliasing al parecer
 	
@@ -90,7 +43,7 @@ void drawStructure(Data* data) {
 	MaximizeWindow();
 	SetTargetFPS(60);
 
-	// getting origin and scale variables
+	// getting structure bounds
 	ScaleParameters sp;
 
 	float min_x = data->nodes[0].x;
@@ -124,26 +77,16 @@ void drawStructure(Data* data) {
 	sp.zoom = 1.0f;
 	sp.pan_x = 0.0f;
 	sp.pan_y = 0.0f;
+	
+	// UpdateScale las actualiza ya ;v
+	float thickness = 0.0f;
+	float radius = 0.0f;
 
-	int canvas_margin = (GetScreenHeight() + GetScreenWidth())/(2*8);
-
-	// drawing params
-	int lower_side = (GetScreenHeight() < GetScreenWidth()) ? GetScreenHeight() : GetScreenWidth();
-
-	float empiric_thickness = (lower_side - 2 * canvas_margin) / (data->n * 5.0f);
-	float empiric_radius = (lower_side - 2 * canvas_margin) / (data->n * 2.5f);
-
-	empiric_thickness = (empiric_thickness > 10.0f) ? 10.0f : empiric_thickness;
-	empiric_thickness = (empiric_thickness < 3.0f) ? 3.0f : empiric_thickness;
-
-	empiric_radius = (empiric_radius > 20.0f) ? 20.0f : empiric_radius;
-	empiric_radius = (empiric_radius < 4.0f) ? 4.0f : empiric_radius;
-
-	updateScale(&sp, data, min_x, max_x, min_y, max_y, &empiric_thickness, &empiric_radius);
+	updateScale(&sp, data, min_x, max_x, min_y, max_y, &thickness, &radius);
 
 	if (debug.show_visual) {
-		printf(FDEBUG "debug: " FRESET "empiric_thickness_factor:\t%f\n", empiric_thickness);
-		printf(FDEBUG "debug: " FRESET "empiric_radius_factor:\t\t%f\n", empiric_radius);
+		printf(FDEBUG "debug: " FRESET "empiric_thickness_factor:\t%f\n", thickness);
+		printf(FDEBUG "debug: " FRESET "empiric_radius_factor:\t\t%f\n", radius);
 	}
 
 	Color color_hover_background = HexToColor(0xEEEEEE11);
@@ -157,7 +100,7 @@ void drawStructure(Data* data) {
 	float stress_animation_speed = 0.8f;
 	float compress_animation_speed = 0.8f;
 
-	char text_buffer[64];
+	char text_buffer[64]; // legend
 	int tooltip_font = 18;
 
 	// text params
@@ -177,9 +120,8 @@ void drawStructure(Data* data) {
 		}
 	}
 
-
 	while (!WindowShouldClose()) {
-		updateScale(&sp, data, min_x, max_x, min_y, max_y, &empiric_thickness, &empiric_radius);
+		updateScale(&sp, data, min_x, max_x, min_y, max_y, &thickness, &radius);
 		BeginDrawing();
 		ClearBackground(color_background);
 		
@@ -205,7 +147,7 @@ void drawStructure(Data* data) {
 
 			sp.pan_x = (m.x - base_cx) - (m.x - base_cx - sp.pan_x) * sp.zoom / old_zoom;
 			sp.pan_y = (m.y - base_cy) - (m.y - base_cy - sp.pan_y) * sp.zoom / old_zoom;
-			
+
 		}
 		
 		if (IsKeyPressed(KEY_R)) {
@@ -214,6 +156,7 @@ void drawStructure(Data* data) {
 			sp.pan_y = 0.0f;
 		}
 
+		// Draw bars
 		// ip : interpolation factor
 		float stress_ip = sinf(GetTime() * stress_animation_speed);
 		if (stress_ip < 0) {
@@ -225,7 +168,6 @@ void drawStructure(Data* data) {
 			compress_ip *= -1;
 		}
 
-		// Draw bars
 		for (int i = 0; i < data->b; i++) {
 			Node origin = *(data->bars[i].origin);
 			Node dest = *(data->bars[i].dest);
@@ -245,7 +187,7 @@ void drawStructure(Data* data) {
 			dest.x = transformX(sp, dest.x);
 			dest.y = transformY(sp, dest.y);
 
-			DrawLineEx((Vector2){origin.x, origin.y}, (Vector2){dest.x, dest.y}, empiric_thickness, color);
+			DrawLineEx((Vector2){origin.x, origin.y}, (Vector2){dest.x, dest.y}, thickness, color);
 
 			if (CheckCollisionPointLine(mouse, (Vector2){
 				.x = origin.x,
@@ -253,9 +195,9 @@ void drawStructure(Data* data) {
 			}, (Vector2){
 				.x = dest.x,
 				.y = dest.y
-			}, empiric_thickness)) {
+			}, thickness)) {
 				snprintf(text_buffer, sizeof text_buffer, "%s%.3lf", (data->bars[i].force > 0 ? "+" : ""), data->bars[i].force);
-				saveTooltip(text_buffer, (origin.x + dest.x)/2, (origin.y + dest.y)/2, tooltip_font, empiric_thickness/2 + 8, 0);
+				saveTooltip(text_buffer, (origin.x + dest.x)/2, (origin.y + dest.y)/2, tooltip_font, thickness/2 + 8, 0);
 				saved_tooltip = 1;
 			}
 
@@ -268,13 +210,13 @@ void drawStructure(Data* data) {
 			float tx = transformX(sp, tnode.x);
 			float ty = transformY(sp, tnode.y);
 
-			DrawCircle(tx, ty, empiric_radius, color_node);
+			DrawCircle(tx, ty, radius, color_node);
 			if (CheckCollisionPointCircle(mouse, (Vector2){
 				.x = tx,
 				.y = ty
-			}, empiric_radius)) {
+			}, radius)) {
 				snprintf(text_buffer, sizeof text_buffer, "[%d]", i);
-				saveTooltip(text_buffer, tx, ty, tooltip_font, empiric_radius + 8, 0);
+				saveTooltip(text_buffer, tx, ty, tooltip_font, radius + 8, 0);
 				saved_tooltip = 1;
 			}
 		}
@@ -288,25 +230,26 @@ void drawStructure(Data* data) {
 			float ty = transformY(sp, tnode.y);
 
 			Vector2 v1 = {tx, ty};
-			Vector2 v2 = {tx - empiric_radius, ty + empiric_radius * 4.0f/3};
-			Vector2 v3 = {tx + empiric_radius, ty + empiric_radius * 4.0f/3};
+			Vector2 v2 = {tx - radius, ty + radius * 4.0f/3};
+			Vector2 v3 = {tx + radius, ty + radius * 4.0f/3};
 
-			if (tsupport.is_fixed) {
+			if (!tsupport.is_fixed) {
 				DrawTriangle(v1, v2, v3, GRAY);
-				Vector2 base_pos = {tx, ty + empiric_radius*2 - 4};
-				DrawCircle(base_pos.x, base_pos.y, empiric_radius/4, GRAY);
-				DrawCircle(base_pos.x - empiric_radius*4/5, base_pos.y, empiric_radius/4, GRAY);
-				DrawCircle(base_pos.x + empiric_radius*4/5, base_pos.y, empiric_radius/4, GRAY);
+				Vector2 base_pos = {tx, ty + radius*2 - 4};
+
+				// Rueditas, van en el soporte movil xd
+				DrawCircle(base_pos.x, base_pos.y, radius/4, GRAY);
+				DrawCircle(base_pos.x - radius*4/5, base_pos.y, radius/4, GRAY);
+				DrawCircle(base_pos.x + radius*4/5, base_pos.y, radius/4, GRAY);
 			} else {
 				v1 = (Vector2){tx, ty};
-				v2 = (Vector2){tx - empiric_radius, ty + empiric_radius * 6.0f/3};
-				v3 = (Vector2){tx + empiric_radius, ty + empiric_radius * 6.0f/3};
+				v2 = (Vector2){tx - radius, ty + radius * 6.0f/3};
+				v3 = (Vector2){tx + radius, ty + radius * 6.0f/3};
 				DrawTriangle(v1, v2, v3, GRAY);
-
 			}
 		}
 
-		// draw weights
+		// Draw weights
 		for (int i = 0; i < data->w; i++) {
 			Weight tweight = data->weights[i];
 			Node tnode = *(tweight.origin);
@@ -314,27 +257,28 @@ void drawStructure(Data* data) {
 			float tx = transformX(sp, tnode.x);
 			float ty = transformY(sp, tnode.y);
 
-			float head_h = empiric_radius * 8.0f/3;
-			float shaft_h = empiric_radius * 5.0f;
+			float head_h = radius * 8.0f/3;
+			float shaft_h = radius * 5.0f;
 
-			Vector2 v1 = {tx, ty - empiric_radius};
-			Vector2 v2 = {tx + empiric_radius * 2.0f, v1.y - head_h};
-			Vector2 v3 = {tx - empiric_radius * 2.0f, v1.y - head_h};
+			Vector2 v1 = {tx, ty - radius};
+			Vector2 v2 = {tx + radius * 2.0f, v1.y - head_h};
+			Vector2 v3 = {tx - radius * 2.0f, v1.y - head_h};
 
 			Vector2 shaft_top = {tx, v1.y - head_h - shaft_h};
 			Vector2 shaft_bot = {tx, v1.y - head_h * 0.8f};
 
-			DrawLineEx(shaft_top, shaft_bot, empiric_thickness * 2.0f, RED);
+			DrawLineEx(shaft_top, shaft_bot, thickness * 2.0f, RED);
 			DrawTriangle(v1, v2, v3, RED);
 
-			if (CheckCollisionPointLine(mouse, shaft_top, v1, empiric_thickness * 2.0f)) {
+			if (CheckCollisionPointLine(mouse, shaft_top, v1, thickness * 2.0f)) {
 				snprintf(text_buffer, sizeof text_buffer, "-%.3lf", tweight.force);
-				saveTooltip(text_buffer, tx, (shaft_top.y + v1.y)/2, tooltip_font, empiric_radius + 8, 0);
+				saveTooltip(text_buffer, tx, (shaft_top.y + v1.y)/2, tooltip_font, radius + 8, 0);
 				saved_tooltip = 1;
 			}
 		}
-		if (saved_tooltip)
-		saveTooltip("", 0.0f, 0.0f, 0, 0, 1);
+		if (saved_tooltip) {
+			saveTooltip("", 0.0f, 0.0f, 0, 0, 1);
+		}
 
 		// Draw color legend
 		DrawRectangle(5.0f, 5.0f, 230.0f, 110.0f, color_hover_background);
@@ -388,19 +332,15 @@ static Color Interpolate(Color color_1, Color color_2, float ip) {
 	return c;
 }
 
-static void updateScale(ScaleParameters *sp, Data *data, float min_x, float max_x, float min_y, float max_y, float *emp_thick, float *emp_rad) { // llamar solo dsps de crear la ventana
+static void updateScale(ScaleParameters *sp, Data *data, float min_x, float max_x, float min_y, float max_y, float *thickness, float *radius) { // llamar solo dsps de crear la ventana
 	int sw = GetScreenWidth();
 	int sh = GetScreenHeight();
 	int lower = (sh < sw) ? sh : sw;
 
-	float t = (lower * 0.84f) / (data->n * 5.0f);
-	float r = (lower * 0.84f) / (data->n * 2.5f);
-	if (t > 10.0f) t = 10.0f;
-	if (t < 3.0f) t = 3.0f;
-	if (r > 20.0f) r = 20.0f;
-	if (r < 4.0f) r = 4.0f;
-	*emp_thick = t;
-	*emp_rad = r;
+	float t = getThickness(lower, data->n);
+	float r = getRadius(lower, data->n);
+	*thickness = t;
+	*radius = r;
 
 	float ml = fmaxf(sw * 0.06f, r * 2.5f);
 	float mr = fmaxf(sw * 0.06f, r * 2.5f);
@@ -433,4 +373,88 @@ static void updateScale(ScaleParameters *sp, Data *data, float min_x, float max_
 	sp->screen_cx = base_cx + sp->pan_x;
 	sp->screen_cy = base_cy + sp->pan_y;
 	sp->scale = base_scale * sp->zoom;
+}
+
+static void drawTooltip(char* text, float tx, float ty, int font_size, int offset) {
+	int textSize = MeasureText(text, font_size);
+	int textMargin = font_size/2;
+	
+	// Draw Tooltip Frame
+	Rectangle rectangle = {
+		.height = (font_size)*2 + 2,
+		.width = textMargin + (textSize) + textMargin + 2,
+		.x = tx - (textMargin + (textSize) + textMargin)/2 - 1,
+		.y = ty - (offset + (font_size*2)) - 1
+	};
+
+	Vector2 v1 = {
+		.x = tx,
+		.y = ty - ((offset + (font_size*2)) - (font_size)*2) + 5
+	};
+
+	Vector2 v2 = {
+		.x = tx + 4,
+		.y = ty - ((offset + (font_size*2)) - (font_size)*2)
+	};
+
+	Vector2 v3 = {
+		.x = tx - 4,
+		.y = ty - ((offset + (font_size*2)) - (font_size)*2)
+	};
+
+	DrawRectangleRounded(rectangle, 0.3f, 8, WHITE);
+	DrawTriangle(v1,v2,v3, WHITE);
+
+	// Draw Tooltip Background
+	rectangle.height -= 2;
+	rectangle.width -= 2;
+	rectangle.x += 1;
+	rectangle.y += 1;
+
+	v1.y--;
+	v2.x--;
+	v3.x++;
+
+	DrawRectangleRounded(rectangle, 0.3f, 8, DARKGRAY);
+	DrawTriangle(v1,v2,v3, DARKGRAY);
+
+	DrawText(text, tx - ((textMargin + textSize + textMargin)/2) + font_size/2, ty - ((offset + 2 + (font_size*2)) - font_size*3.0f/4), font_size, WHITE);
+}
+
+static void saveTooltip(char* text, float tx, float ty, int font_size, int offset, int draw) {
+	static char* t;
+	static float x;
+	static float y;
+	static int f;
+	static int off;
+	if (!draw) {
+		t = text;
+		x = tx;
+		y = ty;
+		f = font_size;
+		off = offset;
+	} else {
+		drawTooltip(t, x, y, f, off);
+	}
+		
+}
+
+static float getThickness(int lower_side, int n) {
+	float thickness = (float) lower_side / (n * 5.0f);
+
+	// empiric bounds
+	thickness = (thickness > 10.0f) ? 10.0f : thickness;
+	thickness = (thickness < 3.0f) ? 3.0f : thickness;
+
+	return thickness;
+}
+
+static float getRadius(int lower_side, int n) {
+	float radius = (float) lower_side / (n * 2.5f);
+
+	// empiric bounds
+	radius = (radius > 20.0f) ? 20.0f : radius;
+	radius = (radius < 4.0f) ? 4.0f : radius;
+
+	return radius;
 }
