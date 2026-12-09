@@ -33,18 +33,19 @@ static char* hash(Data data) {  // !! never change
 
   snprintf(buf, sizeof(buf), "%016llx", h);
   return buf;
-};
+}
 
 void getCPath(Data data, char* out_path, size_t max_l) {
   char* h = hash(data);
   snprintf(out_path, max_l, "cache/%s.bin", h);
 }
 
-static void removeCache(Data data) {
-  char path[256];
-  getCPath(data, path, sizeof(path));
-  remove(path);
-} // idk where to place this, we need to add a header containing the time it was written that gets checked every time main is ran
+// * no va quedar implementado por ahora
+// static void removeCache(Data data) {
+  // char path[256];
+  // getCPath(data, path, sizeof(path));
+  // remove(path);
+//} // idk where to place this, we need to add a header containing the time it was written that gets checked every time main is ran
 
 // en main:
 // esta informacion esta en cache?

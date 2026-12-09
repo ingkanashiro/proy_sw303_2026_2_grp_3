@@ -11,15 +11,14 @@
 // !! ME COSTO UN DIA ENTERO DEMOSTRAR DULMAGE MENDELSOHN
 // !! SI HAY BUGS HAY QUE VERLOS AHORITA, PORQUE EN UNA SEMANA SE ME VA OLVIDAR
 // COMO HICE TODO ESTO
-// ?? HORAS GASTADAS: 29 HORAS
+// ?? HORAS GASTADAS: 37 HORAS
 
-/*
 typedef struct GraphNode {
   int index;
   struct GraphNode** connections;
 } GraphNode;
 
-int dfs(int u, GraphNode* rows, int* vis, int* mc) {
+static int dfs(int u, GraphNode* rows, int* vis, int* mc) {
   for (int k = 0; rows[u].connections[k] != NULL; k++) {
     int v = rows[u].connections[k]->index;
     if (vis[v]) continue;
@@ -31,7 +30,41 @@ int dfs(int u, GraphNode* rows, int* vis, int* mc) {
   }
   return 0;
 }
-*/
+
+// adaptado de https://rosettacode.org/wiki/Tarjan#C
+// que lo adapta del pseudocodigo de wikipedia en https://en.wikipedia.org/wiki/Tarjan%27s_strongly_connected_components_algorithm
+// es O(V+E) enves de la adaptacion original que era O(V*E) ya que g[u].connections proviene de un grafo bipartito reducido, donde las conexiones son unicas (injectivas? en todo caso bijectivas)
+// por ende ya no recorre cada arista sino la arista necesaria
+static void tj(int u, GraphNode* g, int* idx, int* low, int* on, int* stk,
+  int* sp, int* tm, int* ord, int* oi, int* bs, int* bl, int* nb) {
+  idx[u] = low[u] = (*tm)++;
+  stk[(*sp)++] = u;
+  on[u] = 1;
+
+  for (int k = 0; g[u].connections[k] != NULL; k++) {
+    int v = g[u].connections[k]->index;
+    if (idx[v] < 0) {
+      tj(v, g, idx, low, on, stk, sp, tm, ord, oi, bs, bl, nb);
+      if (low[v] < low[u]) low[u] = low[v];
+    } else if (on[v]) {
+      if (idx[v] < low[u]) low[u] = idx[v];
+    }
+  }
+
+  if (low[u] == idx[u]) {
+    bs[*nb] = *oi;
+    int cnt = 0;
+    for (;;) {
+      int w = stk[--(*sp)];
+      on[w] = 0;
+      ord[(*oi)++] = w;
+      cnt++;
+      if (w == u) break;
+    }
+    bl[*nb] = cnt;
+    (*nb)++;
+  }
+}
 
 void printMatrix(double* A, int n, int m) {
   for (int i = 0; i < n; i++) {
@@ -114,76 +147,98 @@ int solveSystem(double* A, double** x, double* B, int n) {
   // asumimos A cuadrado (confia)
   // mediante axioma de transitivdad, `determinant` tambien confia
   // !! no tocar
-  /*
-    GraphNode rows[n];
-    GraphNode cols[n];
-    int c[n];
+  GraphNode rows[n];
+  GraphNode cols[n];
+  int c[n];
 
-    for (int i = 0; i < n; i++) {
-      rows[i].index = i;
-      rows[i].connections = malloc((n + 1) * sizeof(GraphNode*));
-      cols[i].index = i;
-      cols[i].connections = malloc((n + 1) * sizeof(GraphNode*));
-      c[i] = 0;
-    }
+  for (int i = 0; i < n; i++) {
+    rows[i].index = i;
+    rows[i].connections = malloc((n + 1) * sizeof(GraphNode*));
+    cols[i].index = i;
+    cols[i].connections = malloc((n + 1) * sizeof(GraphNode*));
+    c[i] = 0;
+  }
 
-    for (int i = 0; i < n; i++) {
-      int k = 0;
-      for (int j = 0; j < n; j++) {
-        if (fabs(A[i * n + j]) > 1e-6) {
-          rows[i].connections[k++] = &cols[j];
-          cols[j].connections[c[j]++] = &rows[i];
-        }
-      }
-      rows[i].connections[k] = NULL;
-      //
-    }
-
-    for (int j = 0; j < n; j++) cols[j].connections[c[j]] = NULL;
-
-    int mc[n];
-    for (int i = 0; i < n; i++) mc[i] = -1;
-    // mc[i] = 0;
-    int matched = 0;
-    for (int u = 0; u < n; u++) {
-      int vis[n];
-      for (int i = 0; i < n; i++) vis[i] = 0;  // XD
-      if (dfs(u, rows, vis, mc)) matched++;
-    }
-
-    if (matched < n) return 0;
-
-    GraphNode super[n];
-
+  for (int i = 0; i < n; i++) {
+    int k = 0;
     for (int j = 0; j < n; j++) {
-      super[j].index = j;
-      super[j].connections = malloc((n + 1) * sizeof(GraphNode*));
-      int r = mc[j];
-      int s = 0;
-      for (int k = 0; rows[r].connections[k] != NULL; k++) {
-        int v = rows[r].connections[k]->index;
-        if (v != j) {
-          super[j].connections[s++] = &super[v];
-        }
+      if (fabs(A[i * n + j]) > 1e-9) {
+        rows[i].connections[k++] = &cols[j];
+        cols[j].connections[c[j]++] = &rows[i];
       }
-      super[j].connections[s] = NULL;
     }
+    rows[i].connections[k] = NULL;
+    //
+  }
 
+  for (int j = 0; j < n; j++) cols[j].connections[c[j]] = NULL;
 
+  int mc[n];
+  for (int i = 0; i < n; i++) mc[i] = -1;
+  // mc[i] = 0;
+  int matched = 0;
+  for (int u = 0; u < n; u++) {
+    int vis[n];
+    for (int i = 0; i < n; i++) vis[i] = 0;  // XD
+    if (dfs(u, rows, vis, mc)) matched++;
+  }
 
-    // for (int k = 0; k < n; k++) {
-    // for (int i = 0; i < n; i++) {
-    // printf("%d\n", super[k].connections[i]->index);
-    // }
-    // WHAT DO I FUCKING DO
-    // FUCK
-    // }
+  if (matched < n) {
     for (int i = 0; i < n; i++) {
       free(rows[i].connections);
       free(cols[i].connections);
-      free(super[i].connections);
-    };
-    */
+    }
+    return 0;
+  }
+
+  GraphNode super[n];
+
+  for (int j = 0; j < n; j++) {
+    super[j].index = j;
+    super[j].connections = malloc((n + 1) * sizeof(GraphNode*));
+    int r = mc[j];
+    int s = 0;
+    for (int k = 0; rows[r].connections[k] != NULL; k++) {
+      int v = rows[r].connections[k]->index;
+      if (v != j) {
+        super[j].connections[s++] = &super[v];
+      }
+    }
+    super[j].connections[s] = NULL;
+  }
+
+  int idx[n], low[n], on[n], stk[n], ord[n], bs[n], bl[n];
+  int sp = 0, tm = 0, oi = 0, nb = 0;
+  for (int i = 0; i < n; i++) {
+    idx[i] = -1;
+    on[i] = 0;
+  }
+
+  for (int i = 0; i < n; i++) {
+    if (idx[i] < 0) {
+      tj(i, super, idx, low, on, stk, &sp, &tm, ord, &oi, bs, bl, &nb);
+    } // tengo fe q si funciona
+  }
+
+
+  // for (int k = 0; k < n; k++) {
+  // for (int i = 0; i < n; i++) {
+  // printf("%d\n", super[k].connections[i]->index);
+  // }
+  // WHAT DO I FUCKING DO
+  // FUCK
+  // }
+  for (int i = 0; i < n; i++) {
+    free(rows[i].connections);
+    free(cols[i].connections);
+    free(super[i].connections);
+  };
+  
+  if (debug.show_matrices) {
+    printf(FDEBUG "debug:" FRESET " DM blocks (%d):", nb);
+    for (int b = 0; b < nb; b++) printf(" %d", bl[b]);
+    printf("\n");
+  }
 
   // Ax = B
   // P = [...]
@@ -194,11 +249,17 @@ int solveSystem(double* A, double** x, double* B, int n) {
   // PAQ -> triangular superior
   // O(n√m)
 
-  // eliminacion normal, sera optimizada con lo de arriba despues (O(n^3))
-  int offset = 0;
+  // eliminacion normal, optimizada con dulmage mendelsohn (O(n√m))
 
-  long long total_steps = (long long)n * (n - 1) / 2;
+  long long total_steps = 0;
+  for (int b = 0; b < nb; b++) {
+    long long s = bl[b];
+    total_steps += (s <= 1) ? 1 : s*(s-1)/2;
+  }
   long long current_step = 0;
+
+  double* sol = calloc(n, sizeof(double));
+  int* done = calloc(n, sizeof(int));
 
   // * determinant existe y esta implementado pero no va tener uso, 
   // * no tiene sentido ponerlo antes por tema de precision, 
@@ -213,46 +274,39 @@ int solveSystem(double* A, double** x, double* B, int n) {
   // adios determinant....
 
   printf(FMSG "log: " FRESET "solving system...\n");
-  for (int k = 0; k < n; k++) {
-    int last = n - 1 - offset;
 
-    double max = 0.0;
-    int maxIdx = 0;
-    // printf("[matrix] wa\n");
-    for (int l = 0; l <= last; l++) {
-      if (max < fabs(A[l * n + k])) {
-        max = fabs(A[l * n + k]);
-        maxIdx = l;
-      }
+  double* M;
+  double* rhs;
+  double* bx;
+  int s, st;
+  
+  for (int b = 0; b < nb; b++) {
+    s = bl[b];
+    st = bs[b];
+
+    M = malloc((size_t)s * s * sizeof(double));
+    rhs = malloc((size_t)s * sizeof(double));
+    bx = malloc((size_t)s * sizeof(double));
+
+    for (int r = 0; r < s; r++) {
+      int row = mc[ord[st + r]];
+      rhs[r] = B[row];
+      for (int j = 0; j < n; j++) if (done[j] && A[row * n + j] != 0.0) rhs[r] -= A[row * n + j] * sol[j];
+      for (int q = 0; q < s; q++) M[r*s+q] = A[row * n + ord[st+q]];
     }
 
-    // printf("[matrix] wa\n");
-    if (max < 1e-12) return 0;  // CU04
-    // reemplazara determinant, igual ya lo hacia, es lo mejor que se puede hacer la vrd
-    // nunca te olvidare determinant..
-
-    // printf("[matrix] wa\n");
-
-    // printf("[matrix] wa\n");
-    if (maxIdx != last) {
-      // printf("[matrix] wa\n");
-      for (int m = 0; m < n; m++) {
-        double tmp = A[last * n + m];
-        A[last * n + m] = A[maxIdx * n + m];
-        A[maxIdx * n + m] = tmp;
+    if (s == 1) {
+      if (fabs(M[0]) < 1e-12) {
+        free(M);
+        free(rhs);
+        free(bx);
+        free(sol);
+        free(done);
+        printf("\x1b[?25h\n");
+        return 0;
       }
-      // printf("[matrix] wa\n");
-      double tmpB = B[last];
-      B[last] = B[maxIdx];
-      B[maxIdx] = tmpB;
-      // printf("[matrix] wa\n");
-    }
-    for (int l = 0; l < last; l++) {
-      double factor = A[l * n + k] / A[last * n + k];
-      for (int m = 0; m < n; m++) {
-        A[l * n + m] -= factor * A[last * n + m];
-      }
-      B[l] -= factor * B[last];
+      sol[ord[st]] = rhs[0] / M[0]; // !! nunca cambiar xd
+      done[ord[st]] = 1;
 
       current_step++;
       if (current_step % 50 == 0 || current_step == total_steps) {
@@ -275,26 +329,122 @@ int solveSystem(double* A, double** x, double* B, int n) {
         // percent, current_step, total_steps);
         fflush(stdout);
       }
+      free(M);
+      free(rhs);
+      free(bx);
+      continue;
     }
-    offset++;
-  }
+    int offset = 0;
+    for (int k = 0; k < s; k++) {
+      int last = s - 1 - offset;
 
-  if (total_steps == 0) {
-    printf("\r" FRESET "[" FSUCC "=" FRESET "] 100%%");
-  }
-  printf("\x1b[?25h\n"); // shows cursor again
-  printf("\n");
+      double max = 0.0;
+      int maxIdx = 0;
+      // printf("[matrix] wa\n");
+      for (int l = 0; l <= last; l++) {
+        if (max < fabs(M[l * s + k])) {
+          max = fabs(M[l * s + k]);
+          maxIdx = l;
+        }
+      }
 
-  for (int i = 0; i < n; i++) {
-    int col = n - 1 - i;
-    double sum = 0.0;
-    for (int j = col + 1; j < n; j++) {
-      sum += A[i * n + j] * (*x)[j];
+      // printf("[matrix] wa\n");
+      if (max < 1e-12){
+        free(M);
+        free(rhs);
+        free(bx);
+        free(sol);
+        free(done);
+        printf("\x1b[?25h\n");
+        return 0;}  // CU04
+      // reemplazara determinant, igual ya lo hacia, es lo mejor que se puede hacer la vrd
+      // nunca te olvidare determinant..
+
+      // printf("[matrix] wa\n");
+
+      // printf("[matrix] wa\n");
+      if (maxIdx != last) {
+        // printf("[matrix] wa\n");
+        for (int m = 0; m < s; m++) {
+          double tmp = M[last * s + m];
+          M[last * s + m] = M[maxIdx * s + m];
+          M[maxIdx * s + m] = tmp;
+        }
+        // printf("[matrix] wa\n");
+        double tmpB = rhs[last];
+        rhs[last] = rhs[maxIdx];
+        rhs[maxIdx] = tmpB;
+        // printf("[matrix] wa\n");
+      }
+      for (int l = 0; l < last; l++) {
+        if (M[l * s + k] != 0.0) {
+          double factor = M[l * s + k] / M[last * s + k];
+          for (int m = k; m < s; m++) {
+            M[l * s + m] -= factor * M[last * s + m];
+          }
+          rhs[l] -= factor * rhs[last];
+        }
+        current_step++;
+        if (current_step % 50 == 0 || current_step == total_steps) {
+          double percent = (double)current_step / total_steps * 100.0;
+          printf("\x1b[?25l"); // hides cursor
+          printf("\r  [");
+          for (int progress = 0; progress < 20; progress++) {
+            printf(
+              (progress <= percent / 5) 
+              ? ((progress == (int)percent / 5)
+                ? (FSUCC ">" FRESET)
+                : (FSUCC "=" FRESET)
+              ) 
+              : (FRESET "-")
+            );
+          }
+          printf(FRESET "] %.1f%%\033[K", percent);
+
+          // printf("\r" FMSG "progress:" FRESET " %.1f%% (%lld/%lld)\033[K",
+          // percent, current_step, total_steps);
+          fflush(stdout);
+        }
+      }
+      offset++;
     }
-    (*x)[col] = (B[i] - sum) / A[i * n + col];
+
+    // if (total_steps == 0) {
+    //   printf("\r" FRESET "[" FSUCC "=" FRESET "] 100%%");
+    // }
+    // printf("\x1b[?25h\n"); // shows cursor again
+    // printf("\n");
+
+    for (int i = 0; i < s; i++) {
+      int col = s - 1 - i;
+      double sum = 0.0;
+      for (int j = col + 1; j < s; j++) {
+        sum += M[i * s + j] * bx[j];
+      }
+      bx[col] = (rhs[i] - sum) / M[i * s + col];
+    }
+
+    for (int q = 0; q < s; q++) {
+      sol[ord[st + q]] = bx[q];
+      done[ord[st + q]] = 1;
+    }
+
+    free(M);
+    free(rhs);
+    free(bx);
   }
 
+  printf("\r  [");
+  for (int progress = 0; progress < 20; progress++) {
+    printf(FSUCC "=" FRESET);
+  }
+  printf(FRESET "] 100.0%%\033[K");
   // printf("%d\n", n);
   printf("\x1b[?25h\n");
-  return 0;
+  fflush(stdout);
+  for (int i =0; i < n; i++) (*x)[i] = sol[i];
+
+  free(sol); // creo que directamente puedo hacer *x = sol;
+  free(done);
+  return 1;
 }
