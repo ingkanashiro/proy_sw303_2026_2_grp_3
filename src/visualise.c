@@ -97,9 +97,6 @@ void drawStructure(Data* data) {
 	Color color_bar_compressed = HexToColor(0x3FE4CBFF);
 	Color color_bar_stressed = HexToColor(0xDB54F8FF);
 
-	float stress_animation_speed = 0.8f;
-	float compress_animation_speed = 0.8f;
-
 	char text_buffer[64]; // legend
 	int tooltip_font = 18;
 
@@ -158,15 +155,11 @@ void drawStructure(Data* data) {
 
 		// Draw bars
 		// ip : interpolation factor
-		float stress_ip = sinf(GetTime() * stress_animation_speed);
-		if (stress_ip < 0) {
-			stress_ip *= -1;
-		}
+		float stress_animation_speed = 3.0f;
+		float compress_animation_speed = 3.0f;
 
-		float compress_ip = cosf(GetTime() * compress_animation_speed);
-		if (compress_ip < 0) {
-			compress_ip *= -1;
-		}
+		float stress_ip = 0.5 * sinf(GetTime() * stress_animation_speed) + 0.5;
+		float compress_ip = 0.5 * sinf(GetTime() * compress_animation_speed + PI) + 0.5;
 
 		for (int i = 0; i < data->b; i++) {
 			Node origin = *(data->bars[i].origin);
@@ -332,14 +325,14 @@ static float transformY(ScaleParameters sp, float y) {
 }
 
 static Color HexToColor(long long hex) {
-	int chanels[4];
+	int chanells[4];
 
 	for (int i = 0; i < 4; i++) {
-		chanels[4 - 1 - i] = hex % 256;
+		chanells[4 - 1 - i] = hex % 256;
 		hex /= 256;
 	}
 
-	return (Color){chanels[0], chanels[1], chanels[2], chanels[3]};
+	return (Color){chanells[0], chanells[1], chanells[2], chanells[3]};
 }
 
 static Color Interpolate(Color color_1, Color color_2, float ip) {
